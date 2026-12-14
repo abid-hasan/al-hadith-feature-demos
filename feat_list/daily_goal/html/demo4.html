@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>দৈনিক পড়ার লক্ষ্য — ডেমো ৪ · হেডারে লক্ষ্য</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<style>
+  /* =================== APP SHELL (অ্যাপের এখনকার UI; সব ডেমোতে একই) =================== */
+  :root{--pd:var(--primary-dark)}
+  :root[data-theme="dark"]{--pd:var(--primary)}
+  .snack:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+  .ic{width:22px;height:22px}
+  /* হোম: সবুজ হেডার + হাদিসের উক্তি */
+  .hero{background:linear-gradient(180deg,var(--appbar),var(--primary));color:var(--on-appbar);padding:4px 8px 74px}
+  .hero-bar{display:flex;align-items:center;height:52px}
+  .hero-bar h1{flex:1;text-align:center;margin:0;font-size:20px;font-weight:700}
+  .hero-bar .icon-btn{color:var(--on-appbar)}
+  .quote{text-align:center;font-size:15px;line-height:1.6;padding:6px 22px 0}
+  .quote small{display:block;margin-top:8px;opacity:.9}
+  /* হোম: কুইক বাটনের কার্ড (HomeSmallDashboard) */
+  .dash{margin:-62px 14px 0;position:relative;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 6px 6px}
+  .qgrid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:14px}
+  .qa{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;color:var(--title)}
+  .qa i{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--pd);display:grid;place-items:center}
+  .qa i svg{width:22px;height:22px}
+  .more{display:grid;place-items:center;color:var(--primary);padding:6px 0 0}
+  .more svg{width:18px;height:18px}
+  /* হোম: অনলাইন/ডাউনলোড ট্যাব + বইয়ের সারি */
+  .seg{display:flex;margin:14px 14px 10px;padding:3px;border:1.5px solid var(--primary);border-radius:10px;background:var(--card)}
+  .seg span{flex:1;height:36px;display:grid;place-items:center;border-radius:7px;font-size:14.5px;color:var(--body)}
+  .seg span.on{background:var(--primary);color:var(--on-appbar);font-weight:700}
+  .brow{display:flex;align-items:center;gap:14px;width:calc(100% - 28px);margin:0 14px 10px;padding:14px 16px;border-radius:10px;background:var(--card);box-shadow:var(--shadow);text-align:left}
+  .hex{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--on-appbar);font-weight:700;font-size:14px;background:var(--grade-sahih);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+  .bm{flex:1;min-width:0;display:flex;flex-direction:column}
+  .bm b{color:var(--title);font-size:16px}
+  .bm small,.bt small{color:var(--hint);font-size:13px}
+  .bt{display:flex;flex-direction:column;align-items:center}
+  .bt b{color:var(--title);font-size:15px}
+  .bottom-nav svg{width:22px;height:22px}
+  /* পেজ: সবুজ অ্যাপবারের নিচে গোল কোনার বডি */
+  .pagebar{background:var(--appbar)}
+  .body{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--scaffold);border-radius:20px 20px 0 0;margin-top:-2px;overflow:hidden}
+  .appbar.c h1{text-align:center;margin-right:40px}
+  /* রিডার: হাদিস কার্ড */
+  .hcard{margin:12px 12px 0;padding:16px;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+  .hh{display:flex;align-items:center;gap:10px}
+  .hh .hex{width:40px;height:40px;font-size:13px}
+  .hm{flex:1;min-width:0}
+  .hm b{display:block;color:var(--title);font-size:15px}
+  .hm span{color:var(--pd);font-size:13.5px;font-weight:700}
+  .tick{color:var(--disabled);transition:color .3s}
+  .tick.on{color:var(--primary)}
+  .tick svg{width:20px;height:20px}
+  .gpill{font-size:12.5px;padding:3px 10px;border-radius:14px;background:var(--grade-sahih);color:var(--on-appbar);white-space:nowrap}
+  .hcard .translation{margin:12px 0 6px}
+  .chap-end{text-align:center;color:var(--hint);font-size:13.5px;padding:18px 0 620px}
+  /* প্রোফাইল: সেকশন, বক্স, ২×২ টাইল */
+  .sec{margin:20px 16px 10px;font-size:16px;font-weight:700;color:var(--title)}
+  .pbox{margin:0 12px;padding:16px;border-radius:16px;background:var(--card)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+  .tile{display:flex;align-items:center;gap:10px;min-width:0}
+  .tint-ic{width:38px;height:38px;border-radius:50%;background:var(--tint);display:grid;place-items:center;flex:none}
+  .tint-ic svg{width:31px;height:31px}
+  .tv b{display:block;font-size:18px;color:var(--title);line-height:1.3}
+  .tv small{font-size:14px;color:var(--hint)}
+
+  /* =================== FEATURE: দৈনিক লক্ষ্য (ডেমো ৪ · হেডারে লক্ষ্য) =================== */
+  /* হোম: সবুজ হেডারের ভেতরে লক্ষ্য */
+  .hero{padding-bottom:84px}
+  .hgoal{display:flex;align-items:center;gap:16px;padding:4px 20px 0}
+  .hring{position:relative;width:84px;height:84px;flex:none}
+  .hring svg{width:84px;height:84px;transform:rotate(-90deg)}
+  .hring .rt{stroke:color-mix(in srgb,var(--on-appbar) 28%,transparent)}
+  .hring .rf{stroke:var(--on-appbar);transition:stroke-dashoffset .4s}
+  .hring b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;color:var(--on-appbar)}
+  .hgi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+  .hgi h3{margin:0;font-size:17px;color:var(--on-appbar)}
+  .hgi .s{font-size:14px;opacity:.92;margin-top:2px}
+  .pill-o{margin-top:10px;height:30px;padding:0 14px;border-radius:16px;border:1.5px solid var(--on-appbar);color:var(--on-appbar);background:transparent;font-size:13.5px}
+  .cta{text-align:center;margin-top:12px}
+  .pill-w{height:38px;padding:0 20px;border-radius:20px;background:var(--on-appbar);color:var(--appbar);font-size:14.5px;font-weight:700}
+  /* লক্ষ্যের পেজ: ২×২ বড় টাইল */
+  .gt{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+  .gtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:16px 14px;border-radius:16px;background:var(--card);border:2px solid transparent;text-align:left;min-height:116px}
+  .gtile .n{font-size:34px;font-weight:700;color:var(--title);line-height:1.1}
+  .gtile .u{font-size:14px;color:var(--body)}
+  .gtile small{font-size:12.5px;color:var(--hint);margin-top:6px;line-height:1.4}
+  .gtile .radio{position:absolute;top:12px;right:12px}
+  .gtile[aria-checked="true"]{border-color:var(--primary);background:var(--tint)}
+  .gtile[aria-checked="true"] .n{color:var(--pd)}
+  .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--disabled);flex:none;display:grid;place-items:center}
+  .gtile[aria-checked="true"] .radio{border-color:var(--primary)}
+  .gtile[aria-checked="true"] .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary)}
+  .lbox{margin:0 12px;border-radius:16px;background:var(--card);overflow:hidden}
+  .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;text-align:left;color:var(--title);font-size:15.5px}
+  .srow small{display:block;color:var(--hint);font-size:13px}
+  .srow+.srow,.trow{border-top:1px solid var(--divider)}
+  .trow{padding:12px 16px 14px}
+  .trow>span{display:block;color:var(--title);font-size:15.5px;margin-bottom:10px}
+  .tchips{display:flex;flex-wrap:wrap;gap:8px}
+  /* রিডার: নিচে ভাসমান পিল */
+  .body{position:relative}
+  .gfloat{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;height:42px;padding:0 18px;border-radius:22px;background:var(--card);color:var(--title);box-shadow:var(--shadow);font-size:14px;font-weight:700;white-space:nowrap;transition:background .3s,color .3s}
+  .gfloat .mb{width:56px;height:6px;border-radius:6px;background:var(--tint);overflow:hidden}
+  .gfloat .mb i{display:block;height:100%;background:var(--primary);transition:width .35s}
+  .gfloat.met{background:var(--primary);color:var(--on-appbar)}
+  .gfloat.met .mb{background:color-mix(in srgb,var(--on-appbar) 30%,transparent)}
+  .gfloat.met .mb i{background:var(--on-appbar)}
+  .dialog p{margin:0;color:var(--body);font-size:15px}
+  /* প্রোফাইল: লক্ষ্যের কার্ড + মাসের ক্যালেন্ডার */
+  .srow2{display:flex;align-items:center}
+  .sbox{flex:1;text-align:center}
+  .sbig{font-size:46px;font-weight:700;color:var(--pd);line-height:1.1}
+  .sbox small{display:block;font-size:13.5px;color:var(--hint)}
+  .sbox .m{font-size:26px;font-weight:700;color:var(--title)}
+  .vdiv{width:1px;align-self:stretch;background:var(--divider)}
+  .ghead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--divider)}
+  .ghead b{color:var(--title);font-size:15.5px}
+  .ghead button{color:var(--pd);font-weight:700;font-size:14px}
+  .calh,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .calh{font-size:12px;color:var(--hint);margin:12px 0 4px}
+  .cal span{height:34px;display:grid;place-items:center;border-radius:50%;font-size:13.5px;color:var(--title)}
+  .cal .d{background:var(--primary);color:var(--on-appbar)}
+  .cal .t{box-shadow:inset 0 0 0 2px var(--primary)}
+  .cal .t.d{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--primary)}
+  .cal .f{color:var(--hint)}
+  .legend{display:flex;gap:14px;font-size:13px;color:var(--body);margin-top:10px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .legend .ld{background:var(--primary)}
+</style></style>
+</head>
+<body>
+<main class="kit-stage">
+  <div class="phone">
+    <div class="viewport">
+      <section class="screen" data-screen="home"></section>
+      <section class="screen" data-screen="goal"></section>
+      <section class="screen" data-screen="reader"></section>
+      <section class="screen" data-screen="progress"></section>
+
+      <!-- লক্ষ্য পূরণের ছোট ডায়ালগ -->
+      <div class="dialog" id="dlg-met" role="dialog" aria-label="লক্ষ্য পূরণ">
+        <h2>আজকের লক্ষ্য পূরণ হয়েছে</h2><p id="met-sub"></p>
+        <div class="actions"><button class="btn text" data-close>পড়া চালিয়ে যান</button><button class="btn" data-close data-go="progress">অগ্রগতি দেখুন</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../../_kit/kit.js"></script>
+<script>
+  /* =================== DATA + STATE =================== */
+  const N = (v) => Kit.bn(v), I = Kit.icons;
+  const TODAY = 14;                       // ১৪ ডিসেম্বর ২০২৬, সোমবার; ১ ডিসেম্বর মঙ্গলবার
+  const FIRST_WD = 2;                     // ১ তারিখের বার (রবি = ০)
+  const WDS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+  const wdOf = (d) => (FIRST_WD + d - 1) % 7;
+  const HADITHS = [
+    { n: 6018, t: 'যে আল্লাহ ও আখিরাতের দিনের প্রতি ঈমান রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।', r: 'আবু হুরায়রা (রা.) থেকে বর্ণিত' },
+    { n: 6116, t: 'এক ব্যক্তি নবী (সা.)-কে বলল, আমাকে উপদেশ দিন। তিনি বললেন, রাগ করো না। লোকটি কয়েকবার একই কথা বলল, তিনি প্রতিবারই বললেন, রাগ করো না।', r: 'আবু হুরায়রা (রা.) থেকে বর্ণিত' },
+    { n: 1, t: 'সকল কাজ নিয়তের ওপর নির্ভরশীল। প্রত্যেক ব্যক্তি তা-ই পাবে, যার সে নিয়ত করে।', r: 'উমর ইবনুল খাত্তাব (রা.) থেকে বর্ণিত' },
+    { n: 1894, t: 'রোজা ঢালস্বরূপ।', r: 'আবু হুরায়রা (রা.) থেকে বর্ণিত' },
+  ];
+  const GOALS = [1, 3, 5, 10];
+  const CAPS = { 1: 'শুরু করার জন্য ভালো', 3: 'বেশিরভাগ মানুষ এটা বাছেন', 5: 'একটু বেশি সময় দিতে পারলে', 10: 'নিয়মিত পড়ার অভ্যাস থাকলে' };
+  const TIMES = ['সকাল ৭টা', 'দুপুর ১টা', 'বিকেল ৫টা', 'রাত ৯টা'];
+  let S;
+  function seed(withGoal) {
+    S = { goal: withGoal ? 3 : null, read: 0, readSet: new Set(), streak: 12, best: 27, minutes: 2310, activeDays: 186,
+      remind: true, time: 'রাত ৯টা', done: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], from: 'home', draft: 3, counted: false };
+  }
+  seed(false);
+  const met = () => S.goal && S.read >= S.goal;
+
+  /* =================== ICONS =================== */
+  const sv = (p, s = 22) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {
+    bell: sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+    tick: sv('<path d="M2 12l5 5L17 7"/><path d="M12 15l2 2L22 7"/>'),
+    chev: sv('<path d="M6 6l6 6 6-6M6 12l6 6 6-6"/>'),
+    sadaqa: sv('<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'),
+    feed: sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'),
+    quiz: sv('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.5 2c-.5.2-.5.6-.5 1"/>'),
+    flash: sv('<rect x="6" y="3" width="13" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/>'),
+    plan: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M7 14h6"/>'),
+    jump: sv('<path d="M3 11l18-8-8 18-2-8z"/>'),
+    waqt: sv('<path d="M12 3c3 3 6 4 6 9a6 6 0 0 1-12 0c0-5 3-6 6-9z"/>'),
+  };
+  // প্রোফাইলের আসল টাইল আইকন (streak_freeze ডেমো থেকে)
+  const G = 'style="fill:var(--primary)"', Y = 'style="fill:var(--accent)"';
+  const appSvg = (inner, t) => `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(${t})">${inner}</g></svg>`;
+  const TI = {
+    streak: appSvg(`<path ${G} d="M27.6 8.9C27.7 14.5 22.8 19 18.1 24.3C13.1 29.7 9.7 34.9 9.7 41.2C9.7 48.2 13.8 53.7 19.7 56.7C17.1 47.8 21.3 43.6 25.8 39.1C28 36.9 29.2 34.7 30.6 32.3C32.2 36 34.2 37.9 37.3 40.5C42.4 44.8 44.9 49.2 42.8 56.7C49.1 52.7 53.1 47.1 53.1 40.2C53.1 32.9 49.7 26.4 44.1 21.6C41.9 23.2 39.7 26.6 37.4 28.1C35.7 25 35.8 20.9 34.1 16.9C32.8 13.6 30.7 10.9 27.6 8.9Z"/><path ${Y} d="M30.5 40.4C29.9 44 25.9 46.5 24.3 50.7C22.8 54.8 26.1 60.1 30.7 60.1C35.2 60.1 38 56.8 38 53C38 49.9 36.2 47.8 34.2 45.8C32.7 44.2 31.4 42.4 30.5 40.4Z"/>`, '0.6 -2.5'),
+    best: appSvg(`<path ${G} d="M15 16.8H11.1C7.7 16.8 5.8 18.8 5.8 22.1C5.8 28.3 10.3 33.9 17.1 35.7L19.3 32.2C13.6 30.9 9.6 26.8 9.6 22.1C9.6 21.1 10.1 20.6 11.1 20.6H15V16.8ZM44.5 16.8H48.9C52.3 16.8 54.2 18.8 54.2 22.1C54.2 28.3 49.7 33.9 42.9 35.7L40.7 32.2C46.4 30.9 50.4 26.8 50.4 22.1C50.4 21.1 49.9 20.6 48.9 20.6H44.5V16.8Z"/><path ${G} d="M16.5 11.3H43.3C44.9 11.3 45.8 12.2 45.8 13.8V25.9C45.8 34 40 40.3 32 42V47.9C32 49.5 34.1 50 36.9 50C39.2 50 41.3 51.4 41.3 53.5V54.2H17.6V53.5C17.6 51.4 19.6 50 22 50C24.8 50 27 49.5 27 47.9V42C19.1 40.3 13.3 34 13.3 25.9V14.2C13.3 12.3 14.5 11.3 16.5 11.3Z"/><path ${Y} d="M29.7 17.2L32.2 22L37.6 22.8L33.7 26.5L34.7 31.9L29.7 29.3L24.8 31.9L25.7 26.5L21.8 22.8L27.2 22L29.7 17.2Z"/>`, '2 -0.75'),
+    time: appSvg(`<path ${G} fill-rule="evenodd" d="M33 7.9A25.6 25.6 0 1 1 33 59.1A25.6 25.6 0 1 1 33 7.9ZM33 12.3A21.2 21.2 0 1 0 33 54.7A21.2 21.2 0 1 0 33 12.3Z"/><path ${Y} d="M33 17.25C34.24 17.25 35.25 18.26 35.25 19.5V33.85H43C44.24 33.85 45.25 34.86 45.25 36.1C45.25 37.34 44.24 38.35 43 38.35H33C31.76 38.35 30.75 37.34 30.75 36.1V19.5C30.75 18.26 31.76 17.25 33 17.25Z"/>`, '-1 -1.5'),
+    days: appSvg(`<path ${G} fill-rule="evenodd" d="M15.3 16H45C49.6 16 52.7 19.1 52.7 23.4V50.7C52.7 55.1 49.8 58.4 45.3 58.4H15C10.4 58.4 7.7 55.2 7.7 50.8V23.4C7.7 18.9 10.8 16 15.3 16ZM11.6 29V50.1C11.6 52.8 13.2 54.2 15.9 54.2H44.4C47.3 54.2 48.8 52.7 48.8 50.1V29H11.6Z"/><path ${Y} d="M19.2 9.2C20.53 9.2 21.6 10.27 21.6 11.6V19.6C21.6 20.93 20.53 22 19.2 22C17.87 22 16.8 20.93 16.8 19.6V11.6C16.8 10.27 17.87 9.2 19.2 9.2ZM42 9.2C43.33 9.2 44.4 10.27 44.4 11.6V19.6C44.4 20.93 43.33 22 42 22C40.67 22 39.6 20.93 39.6 19.6V11.6C39.6 10.27 40.67 9.2 42 9.2Z"/>`, '1.8 -1.8'),
+  };
+
+  /* =================== APP SHELL: হোম, রিডার, প্রোফাইলের কাঠামো =================== */
+  const NAV = (on) => `<nav class="bottom-nav">
+    <button data-go="home" class="${on === 'home' ? 'on' : ''}">${I.home}হোম</button>
+    <button aria-disabled="true">${I.book}বিষয়ভিত্তিক</button>
+    <button aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>কালেকশন</button>
+    <button data-go="progress" class="${on === 'progress' ? 'on' : ''}">${I.user}প্রোফাইল</button></nav>`;
+  const QUICK = [['সর্বশেষ', I.clock], ['জাম্প', IC.jump], ['ওয়াক্ত', IC.waqt], ['সাদাকা', IC.sadaqa], ['ফিড', IC.feed], ['কুইজ', IC.quiz], ['ফ্ল্যাশকার্ড', IC.flash], ['পরিকল্পনা', IC.plan]];
+  const homeTop = () => `<div class="hero"><div class="hero-bar"><button class="icon-btn" aria-label="মেনু">${I.menu || sv('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button><h1>আল হাদিস</h1><button class="icon-btn" aria-label="নোটিফিকেশন">${IC.bell}</button><button class="icon-btn" aria-label="সার্চ">${I.search}</button></div>
+    ${heroBody()}</div>
+    <div class="dash"><div class="qgrid">${QUICK.map(([l, i]) => `<span class="qa"><i>${i}</i>${l}</span>`).join('')}</div><div class="more">${IC.chev}</div></div>`;
+  const homeBooks = () => `<div class="seg"><span class="on">অনলাইন</span><span>ডাউনলোডকৃত</span></div>
+    <button class="brow" data-go="reader"><span class="hex">B</span><span class="bm"><b>সহীহ বুখারী</b><small>ইমাম বুখারি</small></span><span class="bt"><b>${N(7563)}</b><small>হাদিস</small></span></button>
+    <button class="brow" data-go="reader"><span class="hex">M</span><span class="bm"><b>সহীহ মুসলিম</b><small>ইমাম মুসলিম</small></span><span class="bt"><b>${N(7453)}</b><small>হাদিস</small></span></button>`;
+  const page = (title, sub, back, inner, extra = '', float = '') => `<div class="pagebar"><header class="appbar ${sub ? '' : 'c'}"><button class="icon-btn" aria-label="পেছনে" data-go="${back}">${I.back}</button><h1>${title}${sub ? `<small>${sub}</small>` : ''}</h1>${extra}</header></div><div class="body"><div class="scroll" id="${title === 'সহীহ বুখারী' ? 'rscroll' : ''}">${inner}</div>${float}</div>`;
+  const hadithCard = (h, i) => `<article class="hcard" data-i="${i}"><div class="hh"><span class="hex">B</span><div class="hm"><b>সহীহ বুখারী</b><span>হাদিস: ${N(h.n)}</span></div>
+    <span class="tick ${S.readSet.has(i) ? 'on' : ''}" aria-label="পড়া হয়েছে">${IC.tick}</span><span class="gpill">সহিহ হাদিস</span></div>
+    <p class="translation">${h.t}</p><p class="narrator">${h.r}</p></article>`;
+  const tile = (ic, v, l) => `<div class="tile"><span class="tint-ic">${ic}</span><span class="tv"><b>${v}</b><small>${l}</small></span></div>`;
+  const fmtMin = (m) => `${N(Math.floor(m / 60))} ঘ ${N(m % 60)} মি`;
+
+  /* =================== FEATURE (ডেমো ৪) =================== */
+  const ring = () => {
+    const L = 2 * Math.PI * 36, p = Math.min(S.read / S.goal, 1);
+    return `<span class="hring"><svg viewBox="0 0 84 84"><circle class="rt" cx="42" cy="42" r="36" fill="none" stroke-width="8"/><circle class="rf" cx="42" cy="42" r="36" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - p)}"/></svg><b>${N(Math.min(S.read, S.goal))}/${N(S.goal)}</b></span>`;
+  };
+  // হোম হেডারের ভেতরের অংশ: লক্ষ্য থাকলে রিং, না থাকলে উক্তি + বাটন
+  function heroBody() {
+    if (!S.goal) return `<p class="quote">"সকল কাজ নিয়তের ওপর নির্ভরশীল।"<small>[সহীহ বুখারী]</small></p><div class="cta"><button class="pill-w" data-go="goal">দৈনিক লক্ষ্য ঠিক করুন</button></div>`;
+    return `<div class="hgoal">${ring()}<span class="hgi"><h3>${met() ? 'আজকের লক্ষ্য পূরণ হয়েছে' : 'আজকের লক্ষ্য'}</h3><span class="s">${N(S.streak)} দিনের স্ট্রিক</span><button class="pill-o" data-go="progress">অগ্রগতি দেখুন</button></span></div>`;
+  }
+  function goalPage() {
+    const tiles = GOALS.map((n) => `<button class="gtile" role="radio" data-goal="${n}" aria-checked="${n === S.draft}"><span class="radio"></span><span class="n">${N(n)}</span><span class="u">হাদিস</span><small>${CAPS[n]}</small></button>`).join('');
+    return page('দৈনিক লক্ষ্য', '', S.from, `<h2 class="sec">দিনে কয়টা হাদিস পড়বেন?</h2><div class="gt">${tiles}</div>
+      <h2 class="sec">রিমাইন্ডার</h2><div class="lbox"><div class="srow"><span>রোজ মনে করিয়ে দিন<small>লক্ষ্য পূরণ হলে সেদিন আর আসবে না</small></span><button class="switch" role="switch" id="rem" aria-checked="${S.remind}" aria-label="রিমাইন্ডার"></button></div>
+      ${S.remind ? `<div class="trow"><span>সময়</span><div class="tchips">${TIMES.map((t) => `<button class="chip" data-time="${t}" aria-pressed="${t === S.time}">${t}</button>`).join('')}</div></div>` : ''}</div>
+      <div style="padding:20px 12px"><button class="btn block" id="save-goal">সেভ করুন</button></div>`);
+  }
+  const pillIn = () => { const p = Math.min(S.read / S.goal, 1) * 100; return `<span>আজকের লক্ষ্য ${N(Math.min(S.read, S.goal))}/${N(S.goal)}</span><span class="mb"><i style="width:${p}%"></i></span>`; };
+  const floatPill = () => `<div class="gfloat ${met() ? 'met' : ''}" id="gpill">${pillIn()}</div>`;
+  function calendar() {
+    let h = '<span></span>'.repeat(FIRST_WD);
+    for (let d = 1; d <= 31; d++) {
+      const c = [d === TODAY ? 't' : '', S.done.includes(d) || (d === TODAY && met()) ? 'd' : d > TODAY ? 'f' : ''].join(' ');
+      h += `<span class="${c}">${N(d)}</span>`;
+    }
+    return h;
+  }
+  function progressPage() {
+    return `<header class="appbar c"><h1 style="margin:0 auto">প্রোফাইল</h1></header><div class="body"><div class="scroll">
+      <h2 class="sec">লাইফটাইম অ্যাক্টিভিটি</h2><div class="pbox"><div class="tiles">${tile(TI.time, fmtMin(S.minutes), 'সময়')}${tile(TI.days, N(S.activeDays), 'সক্রিয় দিন')}${tile(TI.streak, N(S.streak), 'স্ট্রিক')}${tile(TI.best, N(S.best), 'সেরা স্ট্রিক')}</div></div>
+      <h2 class="sec">দৈনিক লক্ষ্য</h2><div class="pbox"><div class="srow2"><div class="sbox"><div class="sbig">${N(S.streak)}</div><small>দিনের স্ট্রিক</small></div><span class="vdiv"></span><div class="sbox"><div class="m">${N(S.best)}</div><small>সেরা স্ট্রিক</small></div></div>
+      <div class="ghead"><b>দিনে ${N(S.goal)}টা হাদিস</b><button data-go="goal" id="to-goal">বদলান</button></div></div>
+      <h2 class="sec">ডিসেম্বর ${N(2026)}</h2><div class="pbox"><div class="calh">${WDS.map((w) => `<span>${w}</span>`).join('')}</div><div class="cal">${calendar()}</div>
+      <div class="legend"><span><i class="ld"></i>লক্ষ্য পূরণ</span></div>
+      </div>
+    </div></div>${NAV('progress')}`;
+  }
+
+  /* =================== RENDER + WIRING =================== */
+  const $s = (id) => document.querySelector(`.screen[data-screen="${id}"]`);
+  const R = {
+    home: () => `<div class="scroll">${homeTop()}${homeBooks()}</div>${NAV('home')}`,
+    goal: goalPage,
+    reader: () => page('সহীহ বুখারী', 'আদব', 'home', HADITHS.map(hadithCard).join('') + '<div class="chap-end">অধ্যায় শেষ</div>', '', floatPill()),
+    progress: progressPage,
+  };
+  let prev = 'home';
+  Kit.onScreen((id) => {
+    if ((id === 'reader' || id === 'progress') && !S.goal) { S.goal = 3; }
+    if (id === 'goal') { S.from = prev === 'goal' ? 'home' : prev; S.draft = S.goal || 3; }
+    prev = id;
+    $s(id).innerHTML = R[id]();
+    if (id === 'reader') watchReading();
+  });
+
+  // রিডার: কার্ড ওপর দিয়ে স্ক্রল হয়ে গেলে "পড়া" ধরা হয় (অ্যাপের ReadingProgressTracker-এর মতো)
+  function watchReading() {
+    const sc = document.getElementById('rscroll');
+    const check = () => {
+      const top = sc.getBoundingClientRect().top;
+      Kit.$$('.hcard', sc).forEach((c) => {
+        const i = +c.dataset.i;
+        if (!S.readSet.has(i) && c.getBoundingClientRect().bottom < top + 40) markRead(i, c);
+      });
+    };
+    sc.addEventListener('scroll', check, { passive: true });
+  }
+  function checkMet() {
+    if (S.counted || !met()) return false;
+    S.counted = true; S.streak++; S.best = Math.max(S.best, S.streak); return true;
+  }
+  function markRead(i, card) {
+    S.readSet.add(i); S.read++; S.minutes += 1;
+    if (card) card.querySelector('.tick').classList.add('on');
+    const hit = checkMet();
+    const p = document.getElementById('gpill');
+    if (p) { p.innerHTML = pillIn(); p.classList.toggle('met', met()); }
+    if (hit) { document.getElementById('met-sub').textContent = `আপনার স্ট্রিক এখন ${N(S.streak)} দিন`; Kit.open('dlg-met'); }
+  }
+
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goal]');
+    if (g) { S.draft = +g.dataset.goal; Kit.$$('[data-goal]').forEach((b) => b.setAttribute('aria-checked', b === g)); }
+    if (e.target.closest('#rem')) { S.remind = !S.remind; $s('goal').innerHTML = goalPage(); }
+    if (e.target.closest('#save-goal')) {
+      S.goal = S.draft; checkMet(); const back = S.from === 'progress' ? 'progress' : 'home';
+      Kit.show(back); Kit.snack(S.remind ? `লক্ষ্য সেভ হয়েছে। রোজ ${S.time} মনে করিয়ে দেওয়া হবে` : 'লক্ষ্য সেভ হয়েছে');
+    }
+    const t = e.target.closest('[data-time]');
+    if (t) { S.time = t.dataset.time; $s('goal').innerHTML = goalPage(); }
+    if (e.target.closest('#x-reset')) { seed(false); Kit.closeAll && Kit.closeAll(); Kit.show('home'); }
+    if (e.target.closest('#x-read')) { if (Kit.current !== 'reader') Kit.show('reader'); const i = [0, 1, 2, 3].find((k) => !S.readSet.has(k)); markRead(i === undefined ? 100 + S.read : i, i === undefined ? null : document.querySelector(`.hcard[data-i="${i}"]`)); }
+  });
+  Kit.$$('[data-icon]').forEach((b) => { b.innerHTML = I[b.dataset.icon]; });
+
+  Kit.init({ demo: 4, name: 'হেডারে লক্ষ্য',
+    extra: '<button class="kit-chip" type="button" id="x-read">একটা হাদিস পড়া</button><button class="kit-chip" type="button" id="x-reset">শুরু থেকে</button>',
+    screens: [
+      { id: 'home', label: 'হোম' },
+      { id: 'goal', label: 'লক্ষ্য ঠিক করা' },
+      { id: 'reader', label: 'হাদিস পড়া' },
+      { id: 'progress', label: 'অগ্রগতি' },
+    ] });
+</script>
+</body>
+</html>
