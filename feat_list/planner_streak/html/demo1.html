@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পরিকল্পনা ও স্ট্রিক — ডেমো ১ · গ্রিডের মাথায় এক লাইন</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<style>
+  /* =================== APP SHELL (অ্যাপের এখনকার UI) =================== */
+  :root{--pd:var(--primary-dark)}
+  :root[data-theme="dark"]{--pd:var(--primary)}
+  .snack:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+  .sheet:not(.on){visibility:hidden;transition:transform .26s,visibility 0s .26s}
+  img.i{display:block;flex:none}
+  /* হোম: হেডার, উক্তি, ফিচার গ্রিড (HomeSmallDashboard) */
+  .hero{background:linear-gradient(180deg,var(--appbar),var(--primary));color:var(--on-appbar);padding:4px 8px 78px}
+  :root[data-theme="dark"] .hero{background:linear-gradient(180deg,var(--appbar),var(--scaffold) 55%)}
+  .hero-bar{display:flex;align-items:center;height:52px}
+  .hero-bar h1{flex:1;text-align:center;margin:0;font-size:20px;font-weight:700}
+  .quote{text-align:center;font-size:15px;line-height:1.6;padding:6px 22px 0;margin:0}
+  .quote small{display:block;margin-top:8px;opacity:.9}
+  .dash{margin:-62px 14px 0;position:relative;background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+  .qgrid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:14px;padding:14px 6px 0}
+  .qa{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;color:var(--title)}
+  .more{display:grid;place-items:center;color:var(--primary);padding:6px 0 6px}
+  .more svg{width:18px;height:18px}
+  .seg{display:flex;margin:14px 14px 10px;padding:3px;border:1.5px solid var(--primary);border-radius:10px;background:var(--card)}
+  .seg>*{flex:1;height:36px;display:grid;place-items:center;border-radius:7px;font-size:14.5px;color:var(--body)}
+  .seg>.on{background:var(--primary);color:var(--on-appbar);font-weight:700}
+  .brow{display:flex;align-items:center;gap:14px;width:calc(100% - 28px);margin:0 14px 10px;padding:14px 16px;border-radius:10px;background:var(--card);box-shadow:var(--shadow);text-align:left}
+  .hex{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--on-appbar);font-weight:700;font-size:14px;background:var(--grade-sahih);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+  .hex.m{background:var(--grade-other)}
+  .bm{flex:1;min-width:0;display:flex;flex-direction:column}
+  .bm b{color:var(--title);font-size:16px}
+  .bm small,.bt small{color:var(--hint);font-size:13px}
+  .bt{display:flex;flex-direction:column;align-items:center}
+  .bt b{color:var(--title);font-size:15px}
+  .bottom-nav svg{width:22px;height:22px}
+  /* পেজ: অ্যাপবারের নিচে গোল কোনার বডি */
+  .pagebar{background:var(--appbar)}
+  .body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--scaffold);border-radius:20px 20px 0 0;overflow:hidden}
+  .screen{background:var(--appbar)}
+  /* রিডার: হাদিস কার্ড */
+  .hcard{margin:12px 12px 0;padding:16px;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+  .hh{display:flex;align-items:center;gap:10px}
+  .hh .hex{width:40px;height:40px;font-size:13px}
+  .hm{flex:1;min-width:0}
+  .hm b{display:block;color:var(--title);font-size:15px}
+  .hm span{color:var(--pd);font-size:13.5px;font-weight:700}
+  .tick{width:40px;height:40px;margin:-6px -6px -6px 0;display:grid;place-items:center;color:var(--disabled);transition:color .25s}
+  .tick.on{color:var(--primary)}
+  .gpill{font-size:12.5px;padding:3px 10px;border-radius:14px;background:var(--grade-sahih);color:var(--on-appbar);white-space:nowrap}
+  .hcard .translation{margin:12px 0 6px}
+  .chap-end{text-align:center;color:var(--hint);font-size:13.5px;padding:18px 0 640px}
+  .chap-end.short{padding-bottom:40px}
+  /* প্রোফাইল */
+  .sec{margin:20px 16px 10px;font-size:16px;font-weight:700;color:var(--title)}
+  .pbox{display:block;width:calc(100% - 24px);margin:0 12px;padding:16px;border-radius:16px;background:var(--card);text-align:left}
+  .acc{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--divider)}
+  .acc .av{width:52px;height:52px;border-radius:50%;background:var(--primary);color:var(--on-appbar);display:grid;place-items:center;flex:none}
+  .acc b{display:block;color:var(--title);font-size:16.5px}
+  .acc small{font-size:13.5px;color:var(--hint);line-height:1.45;display:block}
+  .acc3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px;font-weight:700;color:var(--title);padding-top:12px}
+  .acc3 span+span{border-left:1px solid var(--divider)}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+  .four img{margin:0 auto 4px}
+  .four b{display:block;font-size:17px;color:var(--title)} .four small{font-size:13px;color:var(--hint)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px}
+  .tile{display:flex;align-items:center;gap:10px;min-width:0}
+  .tv b{display:block;font-size:18px;color:var(--title);line-height:1.3} .tv small{font-size:14px;color:var(--hint)}
+  .tabs{display:flex;height:44px;padding:3px 4px;border-radius:10px;background:var(--scaffold)}
+  .tabs button{flex:1;border-radius:8px;font-size:14px;font-weight:600;color:var(--body)}
+  .tabs button.on{background:var(--primary);color:var(--on-appbar)}
+  .chart{display:block;width:100%;margin-top:14px}
+  .chart text{font-family:var(--font);font-size:11px;fill:var(--hint)}
+  /* প্ল্যানার: প্ল্যানের কার্ড (_summary) */
+  .pcard{display:block;width:calc(100% - 28px);margin:0 14px 14px;padding:14px 6px 16px 14px;border-radius:16px;background:var(--card);text-align:left}
+  .ptop{display:flex;align-items:center;gap:12px}
+  .ptop .t{flex:1;min-width:0}
+  .ptop b{display:block;font-size:16px;color:var(--title);line-height:1.35}
+  .ptop small{font-size:13px;color:var(--hint)}
+  .ppad{padding-right:12px}
+  .prow{display:flex;align-items:center;gap:14px;margin:8px 0 14px}
+  .bar{flex:1;height:6px;border-radius:8px;background:var(--tint);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:inherit;background:var(--primary);transition:width .35s}
+  .prow b{font-size:15.5px;color:var(--primary)}
+  .pstats{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+  .pstat{display:flex;gap:10px;align-items:center;min-width:0}
+  .pstat small{display:block;font-size:12.5px;color:var(--hint)}
+  .pstat b{display:block;font-size:14px;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pstat span{min-width:0}
+  .fab{position:absolute;right:16px;bottom:18px;width:56px;height:56px;border-radius:16px;background:var(--primary);color:var(--on-appbar);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+  .pempty{text-align:center;padding:10px 24px 30px}
+  .pempty img{margin:0 auto}
+  .pempty h3{margin:10px 0 4px;color:var(--title);font-size:17px} .pempty p{margin:0 0 14px;color:var(--pd);font-size:14.5px}
+  /* প্ল্যানার: নতুন প্ল্যানের ফর্ম (_PlanEditor) */
+  .esec{margin:12px 14px 0;padding:16px;border-radius:16px;background:var(--card)}
+  .elab{display:block;font-size:15px;font-weight:700;color:var(--title);margin-bottom:8px}
+  .esec .elab:not(:first-child){margin-top:18px}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ty{height:46px;border-radius:10px;border:1px solid var(--divider);background:var(--scaffold);color:var(--title);font-size:14.5px}
+  .ty[aria-pressed="true"]{border-color:var(--primary);background:var(--tint);color:var(--pd);font-weight:700}
+  .wds{display:flex;justify-content:space-between}
+  .wd{width:40px;height:40px;border-radius:50%;border:1px solid var(--divider);color:var(--title);font-size:14px}
+  .wd[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-appbar);font-weight:700}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips .chip{height:36px;padding:0 15px;font-size:14px}
+
+  /* =================== FEATURE: হোমের এক লাইনের সেকশন =================== */
+  .hs{display:flex;align-items:center;gap:8px;width:100%;color:var(--title);font-size:14px;text-align:left;white-space:nowrap}
+  .hs b{font-weight:700}
+  .hs .st{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--pd)}
+  .hs .go{color:var(--hint)} .hs .go svg{width:15px;height:15px}
+  .hs .grow{flex:1;min-width:0}
+  .hs .ok{width:18px;height:18px;border-radius:50%;background:var(--primary);color:var(--on-appbar);display:grid;place-items:center;flex:none}
+  .hs .ok svg{width:12px;height:12px;stroke-width:3}
+  .hs .inv{color:var(--pd);font-weight:700}
+  /* ক: কার্ডের ভেতরে রঙিন মাথা */
+  .hs.a{height:40px;padding:0 12px 0 14px;background:var(--tint);border-radius:20px 20px 0 0}
+  .hs.a .bar{background:var(--card)}
+  /* খ: দাগটাই প্রোগ্রেস */
+  .hs.b{position:relative;height:38px;padding:0 12px 0 16px}
+  .hs.b .line{position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px;background:var(--tint);overflow:hidden}
+  .hs.b .line i{display:block;height:100%;background:var(--primary);transition:width .35s}
+  /* গ: কার্ডের মাথায় ট্যাব */
+  .dash.tab{margin-top:-56px} .hero.tab{padding-bottom:104px}
+  .hs.c{position:absolute;left:50%;top:-31px;width:auto;height:32px;transform:translateX(-50%);padding:2px 12px 0 16px;background:var(--card);border-radius:14px 14px 0 0}
+
+  /* =================== FEATURE: পরিকল্পনার পেজ =================== */
+  .sum{display:flex;align-items:center;gap:12px;margin:14px 14px 0;padding:12px 14px;border-radius:16px;background:var(--card)}
+  .sum .n{flex:none} .sum .n b{display:block;font-size:17px;color:var(--title);line-height:1.25} .sum .n small{font-size:13px;color:var(--hint)}
+  .week{flex:1;display:flex;justify-content:flex-end;gap:7px}
+  .week span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--hint)}
+  .week i{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--divider)}
+  .week .d i{background:var(--primary);border-color:var(--primary)}
+  .week .t{color:var(--pd);font-weight:700} .week .t i{border-color:var(--primary)}
+  .gcard{padding-right:14px}
+  .gcard .bar{margin-top:10px;display:block}
+  .now{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:var(--tint);color:var(--pd);font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+  .now.off{background:var(--scaffold);color:var(--hint);font-weight:400}
+  .now.met{background:var(--primary);color:var(--on-appbar)}
+  .now svg{width:13px;height:13px;stroke-width:3}
+  .note{font-size:13.5px;color:var(--hint);margin:8px 0 0}
+  .sheet-foot .left{margin-right:auto;color:var(--error)}
+  /* রিডার: আজকের হিসাবের স্ট্রিপ */
+  .gstrip{display:flex;align-items:center;gap:10px;margin:12px 12px 0;padding:9px 14px;border-radius:12px;background:var(--tint);color:var(--title);font-size:14px}
+  .gstrip .bar{background:var(--card)} .gstrip b{color:var(--pd);white-space:nowrap}
+  .fixed{flex:none}
+  /* প্রোফাইল: ক্যালেন্ডার */
+  .calh,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}
+  .calh{font-size:12px;color:var(--hint);margin:10px 0 4px}
+  .cal span{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:13.5px;color:var(--title)}
+  .cal .d{background:var(--primary);color:var(--on-appbar)}
+  .cal .t:not(.d){box-shadow:inset 0 0 0 2px var(--primary)}
+  .cal .f{color:var(--hint)}
+  .legend{font-size:13px;color:var(--body);margin-top:10px;display:flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:50%;background:var(--primary)}
+  .mine{display:flex;align-items:center;gap:12px}
+  .mine .t{flex:1} .mine .t b{display:block;color:var(--title);font-size:15.5px} .mine .t small{font-size:13.5px;color:var(--hint)}
+</style>
+</head>
+<body>
+<main class="kit-stage">
+  <div class="phone">
+    <div class="viewport">
+      <section class="screen" data-screen="home"></section>
+      <section class="screen" data-screen="planner"></section>
+      <section class="screen" data-screen="editor"></section>
+      <section class="screen" data-screen="plan"></section>
+      <section class="screen" data-screen="reader"></section>
+      <section class="screen" data-screen="profile"></section>
+
+      <!-- দৈনিক লক্ষ্যের শিট -->
+      <div class="sheet" id="sheet-goal" role="dialog" aria-label="দৈনিক লক্ষ্য">
+        <div class="sheet-head"><h2>দৈনিক লক্ষ্য</h2><button class="icon-btn" data-close aria-label="বন্ধ করুন" data-icon="close"></button></div>
+        <div class="sheet-body" id="goal-body"></div>
+        <div class="sheet-foot" id="goal-foot"></div>
+      </div>
+      <!-- প্ল্যানের অপশন: বিরতি -->
+      <div class="sheet" id="sheet-plan" role="dialog" aria-label="প্ল্যানের অপশন">
+        <div class="sheet-head"><h2 id="po-name"></h2><button class="icon-btn" data-close aria-label="বন্ধ করুন" data-icon="close"></button></div>
+        <div class="sheet-body"><button class="list-row" id="po-pause"></button><p class="note">বিরতিতে থাকা প্ল্যান স্ট্রিক ধরে রাখে না।</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../../_kit/kit.js"></script>
+<script>
+  /* =================== অ্যাপের আসল আইকন (assets/images/svg) =================== */
+  const SVG = {"ic_home_feed": "<svg fill=\"none\" viewBox=\"0 0 33 33\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"7.619\" y=\"2.433\" width=\"21\" height=\"8\" rx=\"3\" fill=\"#9FD8C8\"/><rect x=\"3.619\" y=\"6.933\" width=\"26\" height=\"23.5\" rx=\"4\" fill=\"#1AA483\"/><circle cx=\"9.119\" cy=\"12.933\" r=\"2.5\" fill=\"#E6F7F1\"/><rect x=\"13.119\" y=\"11.683\" width=\"8\" height=\"2.5\" rx=\"1.25\" fill=\"#E6F7F1\"/><rect x=\"7.119\" y=\"18.183\" width=\"19\" height=\"2.4\" rx=\"1.2\" fill=\"#E6F7F1\"/><rect x=\"7.119\" y=\"22.933\" width=\"13\" height=\"2.4\" rx=\"1.2\" fill=\"#E6F7F1\"/><path d=\"m22.619 6.933h4.5v7.2l-2.25-1.7-2.25 1.7z\" fill=\"#FFB84D\"/><\/svg>", "ic_home_flashcards": "<svg fill=\"none\" viewBox=\"0 0 33 33\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3.119\" y=\"4.933\" width=\"18\" height=\"23\" rx=\"3.5\" transform=\"rotate(-12 12.119 16.433)\" fill=\"#9FD8C8\"/><rect x=\"9.619\" y=\"6.433\" width=\"20\" height=\"24.5\" rx=\"4\" fill=\"#1AA483\"/><path d=\"m21.619 9.433-4.5 7.3h3.9l-1.6 5.2 5.2-7.3h-3.8l1.8-5.2z\" fill=\"#FFB84D\"/><rect x=\"13.119\" y=\"24.433\" width=\"13\" height=\"2.4\" rx=\"1.2\" fill=\"#E6F7F1\"/><\/svg>", "ic_home_prayer_time": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 33 33\" fill=\"none\"><path d=\"M18.5.75a3.5 3.5 0 1 0 2.8 5.5 3.25 3.25 0 0 1-2.8-5.5Z\" fill=\"#FFB84D\"/><path d=\"M16.5 7.5C13 11 4 12.5 4 18.5V30a2 2 0 0 0 2 2h21a2 2 0 0 0 2-2V18.5c0-6-9-7.5-12.5-11Z\" fill=\"#1AA483\"/><path d=\"M16.5 7.5c3.5 3.5 12.5 5 12.5 11V30a2 2 0 0 1-2 2H16.5Z\" fill=\"#118C6E\"/><circle cx=\"16.5\" cy=\"21.5\" r=\"8.75\" fill=\"#E6F7F1\"/><path d=\"M16.5 15.5v6l4.5 2.5\" stroke=\"#118C6E\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>", "ic_home_quiz": "<svg fill=\"none\" viewBox=\"0 0 33 33\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m21.619 2.433h6c1.7 0 3 1.3 3 3v4c0 1.7-1.3 3-3 3h-1.5l-2.5 2.5v-2.5h-2c-1.7 0-3-1.3-3-3v-4c0-1.7 1.3-3 3-3z\" fill=\"#FFB84D\"/><path d=\"m5.619 6.933h16c1.9 0 3.5 1.6 3.5 3.5v13c0 1.9-1.6 3.5-3.5 3.5h-8.5l-5.5 4.5v-4.5h-2c-1.9 0-3.5-1.6-3.5-3.5v-13c0-1.9 1.6-3.5 3.5-3.5z\" fill=\"#1AA483\"/><rect x=\"5.119\" y=\"9.933\" width=\"17\" height=\"14\" rx=\"2\" fill=\"#E6F7F1\"/><path d=\"m11.119 14.433c0-1.5 1.1-2.5 2.5-2.5s2.5 1 2.5 2.4c0 1.9-2.5 2.1-2.5 3.9\" stroke=\"#118C6E\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13.619\" cy=\"21.133\" r=\"1.25\" fill=\"#118C6E\"/><\/svg>", "ic_home_reels": "<svg fill=\"none\" viewBox=\"0 0 33 33\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"12.619\" y=\"2.433\" width=\"16\" height=\"23\" rx=\"3.5\" fill=\"#9FD8C8\"/><rect x=\"4.619\" y=\"6.933\" width=\"17\" height=\"24\" rx=\"4\" fill=\"#1AA483\"/><path d=\"m11.119 14.683 6.5 4.25-6.5 4.25z\" fill=\"#E6F7F1\" stroke=\"#E6F7F1\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect x=\"7.619\" y=\"26.433\" width=\"11\" height=\"2\" rx=\"1\" fill=\"#E6F7F1\"/><circle cx=\"25.119\" cy=\"6.433\" r=\"2.25\" fill=\"#FFB84D\"/><\/svg>", "ic_home_sadaqa": "<svg width=\"33\" height=\"33\" viewBox=\"0 0 33 33\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><g clip-path=\"url(#clip0_63_6619)\"><path d=\"M32.6127 18.303C32.5746 17.9519 32.3473 17.6605 32.0194 17.5426C30.2386 16.9022 28.2605 17.0486 26.5877 17.9472L20.4451 21.5306L20.4205 21.5483C19.9933 21.9224 19.4629 22.1284 18.9268 22.1284H13.7247V20.8592H18.9268C19.6914 20.8592 20.1141 19.9395 20.1141 19.3037C20.1141 18.4708 19.5968 17.7732 18.9566 17.7487L13.4877 17.6875C11.4907 17.6657 10.2838 16.516 8.26113 17.5526C6.28773 18.5641 5.42004 20.8527 5.20117 21.5301L5.18359 21.5845L7.83836 28.2451H17.7703L32.1947 19.1758C32.4907 18.9898 32.6509 18.6553 32.6127 18.303Z\" fill=\"#1AA483\" /><path d=\"M8.84461 29.7856L5.97774 31.3496C5.4254 31.6509 4.73323 31.4336 4.45227 30.8706L0.736234 23.4256C0.469362 22.8909 0.673465 22.241 1.19805 21.9548L4.06492 20.3908C4.61726 20.0894 5.30943 20.3067 5.59039 20.8697L9.30642 28.3147C9.57329 28.8494 9.36919 29.4994 8.84461 29.7856Z\" fill=\"#118C6E\" /><path d=\"M20.7135 4.77796C17.8341 -1.71886 6.66516 6.08046 20.6668 15.1118L20.6595 15.0787C35.3397 6.04743 23.116 -1.51414 20.7135 4.77796Z\" fill=\"#FFB84D\" /><\/g><defs><clipPath id=\"clip0_63_6619\"><rect width=\"32\" height=\"32\" fill=\"white\" transform=\"translate(0.619141 0.932617)\" /><\/clipPath><\/defs><\/svg>", "ic_jump_to": "<svg fill=\"none\" viewBox=\"0 0 33 33\" xmlns=\"http://www.w3.org/2000/svg\"><g clip-path=\"url(#a)\"><path d=\"m1.1191 11.433 7.23 5.73-0.23 12.77 7.23-6.77 5.27 5.27 11.5-24.5-31 7.5z\" fill=\"#1AA483\"/><path d=\"m32.119 3.9326-19.73 16.27-4.27 9.73 0.23-12.77 23.77-13.23z\" fill=\"#FFB84D\"/><path d=\"m15.349 23.163-7.23 6.77 4.27-9.73 2.96 2.96z\" fill=\"#118C6E\"/><\/g><defs><clipPath id=\"a\"><rect transform=\"translate(.61914 .93262)\" width=\"32\" height=\"32\" fill=\"#fff\"/><\/clipPath><\/defs><\/svg>", "ic_last_read": "<svg fill=\"none\" viewBox=\"0 0 33 33\" xmlns=\"http://www.w3.org/2000/svg\"><g clip-path=\"url(#a)\"><path d=\"m16.619 0.93262-8 16 8 16c8.8366 0 16-7.1634 16-16 0-8.8365-7.1634-16-16-16z\" fill=\"#1AA483\" /><path d=\"m0.61914 16.933c0 8.8366 7.1634 16 16 16v-32c-8.8365 0-16 7.1634-16 16z\" fill=\"#1AA483\" /><path d=\"m16.619 4.6826-6.125 12.25 6.125 12.25c6.7655 0 12.25-5.4845 12.25-12.25s-5.4845-12.25-12.25-12.25z\" fill=\"#E6F7F1\" /><path d=\"m4.3691 16.933c0 6.7655 5.4845 12.25 12.25 12.25v-24.5c-6.7655 0-12.25 5.4845-12.25 12.25z\" fill=\"#E6F7F1\" /><path d=\"m15.119 11.183v8.75h6.25\" stroke=\"#FFB84D\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><\/g><defs><clipPath id=\"a\"><rect transform=\"translate(.61914 .93262)\" width=\"32\" height=\"32\" fill=\"#fff\" /><\/clipPath><\/defs><\/svg>", "ic_planner_card_book": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"384\" height=\"336\" viewBox=\"0 0 96 84\" fill=\"none\"><title>Reading plan — open book with bookmark<\/title><desc>Scalable vector reconstruction of the icon in the supplied screenshot. Transparent canvas; no background tile or embedded raster image.<\/desc><defs><linearGradient id=\"cover\" x1=\"5.6\" y1=\"22\" x2=\"89\" y2=\"67\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#0DA788\"/><stop offset=\"0.58\" stop-color=\"#109F7E\"/><stop offset=\"1\" stop-color=\"#079576\"/><\/linearGradient><linearGradient id=\"left-page\" x1=\"14.1\" y1=\"34\" x2=\"45.8\" y2=\"36\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#F4FCF9\"/><stop offset=\"0.68\" stop-color=\"#E3F3ED\"/><stop offset=\"1\" stop-color=\"#F7FCFA\"/><\/linearGradient><linearGradient id=\"right-page\" x1=\"50\" y1=\"36\" x2=\"81\" y2=\"34\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#F7FCFA\"/><stop offset=\"0.35\" stop-color=\"#E5F5EF\"/><stop offset=\"1\" stop-color=\"#F4FCF9\"/><\/linearGradient><linearGradient id=\"ribbon\" x1=\"57.1\" y1=\"27\" x2=\"68.8\" y2=\"27\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#F4B944\"/><stop offset=\"1\" stop-color=\"#EDAB32\"/><\/linearGradient><\/defs><path id=\"book-cover\" fill=\"url(#cover)\" d=\"M48 15.7C40.1 9 27.4 10.7 14 6.4C11.8 5.6 10.8 6.2 10.8 8.1V13.8L8.1 13.1C6.6 12.7 5.6 13.6 5.6 15.2V64C5.6 65.4 6.4 66.1 7.7 66.4L32.9 71.9C37.2 72.9 39.3 76.8 43.9 77.7C46.3 78.1 49.5 78.1 51.9 77.7C56.2 76.8 58.5 73.4 62.5 72.4L87.8 66.5C89.2 66.2 90 65.1 90 63.8V15.1C90 13.6 88.9 12.8 87.4 13.2L84.6 14V8.1C84.6 6.2 83.5 5.5 81.6 6.3C68.2 10.8 56.7 9.5 48 15.7Z\"/><path id=\"left-page-shape\" fill=\"url(#left-page)\" d=\"M14.6 10C27 13.1 39.9 12.1 45.8 18.9V65.7C38.2 59.7 25.7 59.9 16 56.4C14.6 55.9 14.1 55 14.1 53.9V10.4C14.1 9.9 14.2 9.9 14.6 10Z\"/><path id=\"right-page-shape\" fill=\"url(#right-page)\" d=\"M50 19C56 12.3 68.2 13.1 80.1 10C80.7 9.8 81 9.8 81 10.4V53.8C81 55.1 80.5 55.7 79.4 56.1C68.4 59.8 58.4 59.1 50 65.7V19Z\"/><path id=\"bookmark\" fill=\"url(#ribbon)\" d=\"M57.1 14.4C60.7 13.4 64.8 13.1 68.8 12.7V41.7L63 35.9L57.1 41.7V14.4Z\"/><\/svg>", "ic_planner_daily_goal_color": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 64 64\" fill=\"none\" role=\"img\" aria-label=\"06 hadiths per reading day chart\"><title>06 Hadiths Per Reading Day Chart<\/title><rect x=\"6\" y=\"38\" width=\"13\" height=\"20\" rx=\"6.5\" fill=\"#159D82\"/><rect x=\"23\" y=\"24\" width=\"13\" height=\"34\" rx=\"6.5\" fill=\"#16A689\"/><rect x=\"40\" y=\"8\" width=\"13\" height=\"50\" rx=\"6.5\" fill=\"#FFBA35\"/><path d=\"M10 42V53\" stroke=\"#40BB9D\" stroke-width=\"1.9\" stroke-linecap=\"round\" opacity=\".6\"/><path d=\"M27 28V53\" stroke=\"#3FBEA0\" stroke-width=\"1.9\" stroke-linecap=\"round\" opacity=\".53\"/><path d=\"M44 13V53\" stroke=\"#FFD16A\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".65\"/><\/svg>", "ic_planner_routine_color": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 64 64\" fill=\"none\" role=\"img\" aria-label=\"05 reading routine calendar\"><title>05 Reading Routine Calendar<\/title><defs><mask id=\"calendarMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"64\" height=\"64\"><rect width=\"64\" height=\"64\" fill=\"#FFFFFF\"/><circle cx=\"20\" cy=\"20\" r=\"3.2\" fill=\"#000000\"/><circle cx=\"44\" cy=\"20\" r=\"3.2\" fill=\"#000000\"/><rect x=\"13.5\" y=\"28.5\" width=\"37\" height=\"25.5\" rx=\"3\" fill=\"#000000\"/><\/mask><\/defs><g mask=\"url(#calendarMask)\"><rect x=\"7\" y=\"13\" width=\"50\" height=\"47\" rx=\"8.5\" fill=\"#0F9B7F\"/><path d=\"M12.2 15.8H51.7C54 15.8 55.1 17.7 55.1 20.7V50.4C55.1 54.8 52.4 57.6 48.6 57.6H15C11.4 57.6 9.2 54.8 9.2 51V21C9.2 18 10.7 16.2 12.2 15.8Z\" fill=\"#20A887\"/><path d=\"M20 7.5V20.7\" stroke=\"#09866F\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M44 7.5V20.7\" stroke=\"#09866F\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M20 7.5V17\" stroke=\"#21B393\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M44 7.5V17\" stroke=\"#21B393\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/g><rect x=\"17.5\" y=\"33\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FFBC39\"/><rect x=\"28\" y=\"33\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FFBC39\"/><rect x=\"38.5\" y=\"33\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FFBC39\"/><rect x=\"17.5\" y=\"43\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FFBC39\"/><rect x=\"28\" y=\"43\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FFBC39\"/><path d=\"M18.8 35H23M29.3 35H33.5M39.8 35H44M18.8 45H23M29.3 45H33.5\" stroke=\"#FFD37C\" stroke-width=\"1.1\" opacity=\".65\" stroke-linecap=\"round\"/><\/svg>", "ic_planner_stat_bell": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 96 96\" fill=\"none\"><title>Reading reminder<\/title><desc>Green outline bell and clock with yellow details. All empty areas are transparent.<\/desc><defs><clipPath id=\"bell-reminder-clock-gap\" clipPathUnits=\"userSpaceOnUse\"><path clip-rule=\"evenodd\" fill-rule=\"evenodd\" d=\"M0 0H96V96H0V0ZM91 63A28 28 0 1 0 35 63A28 28 0 1 0 91 63Z\"/><\/clipPath><\/defs><g clip-path=\"url(#bell-reminder-clock-gap)\"><rect x=\"36.5\" y=\"7.5\" width=\"9.5\" height=\"13\" rx=\"4.75\" fill=\"#148B70\"/><path d=\"M30.8 67.5A10.2 10.2 0 0 0 51.2 67.5Z\" fill=\"#F9B817\" stroke=\"#148B70\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M41 17C28.3 17 19.5 26.2 19.5 38.5V48C19.5 57.2 16.3 62.2 9.5 67.5H73C66.2 62.2 63 57.2 63 48V38.5C63 26.2 54.5 17 41 17Z\" stroke=\"#148B70\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><circle cx=\"63\" cy=\"63\" r=\"21.7\" stroke=\"#148B70\" stroke-width=\"6\"/><path d=\"M62.5 54V64L70.3 68\" stroke=\"#F9B817\" stroke-width=\"5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>", "ic_planner_stat_bell_off": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 96 96\" fill=\"none\"><title>Reading reminder off<\/title><desc>Green outline bell and clock with yellow details, crossed by a green slash. All empty areas are transparent.<\/desc><defs><clipPath id=\"bell-off-slash-gap\" clipPathUnits=\"userSpaceOnUse\"><path clip-rule=\"evenodd\" fill-rule=\"evenodd\" d=\"M0 0H96V96H0V0ZM16.95 7.05L88.95 79.05L79.05 88.95L7.05 16.95Z\"/><\/clipPath><clipPath id=\"bell-off-clock-gap\" clipPathUnits=\"userSpaceOnUse\"><path clip-rule=\"evenodd\" fill-rule=\"evenodd\" d=\"M0 0H96V96H0V0ZM91 63A28 28 0 1 0 35 63A28 28 0 1 0 91 63Z\"/><\/clipPath><\/defs><g clip-path=\"url(#bell-off-slash-gap)\"><g clip-path=\"url(#bell-off-clock-gap)\"><rect x=\"36.5\" y=\"7.5\" width=\"9.5\" height=\"13\" rx=\"4.75\" fill=\"#148B70\"/><path d=\"M30.8 67.5A10.2 10.2 0 0 0 51.2 67.5Z\" fill=\"#F9B817\" stroke=\"#148B70\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M41 17C28.3 17 19.5 26.2 19.5 38.5V48C19.5 57.2 16.3 62.2 9.5 67.5H73C66.2 62.2 63 57.2 63 48V38.5C63 26.2 54.5 17 41 17Z\" stroke=\"#148B70\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><circle cx=\"63\" cy=\"63\" r=\"21.7\" stroke=\"#148B70\" stroke-width=\"6\"/><path d=\"M62.5 54V64L70.3 68\" stroke=\"#F9B817\" stroke-width=\"5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><path d=\"M12 12L84 84\" stroke=\"#F9B817\" stroke-width=\"6\" stroke-linecap=\"round\"/><\/svg>", "ic_planner_stat_book": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 96 96\" fill=\"none\"><title>Books with bookmark<\/title><desc>Three green outline books with a yellow bookmark. Transparent background.<\/desc><g stroke=\"#148B70\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"15\" y=\"19\" width=\"66\" height=\"21\" rx=\"10.5\"/><rect x=\"12.5\" y=\"40\" width=\"68.5\" height=\"20.5\" rx=\"10.25\"/><rect x=\"15\" y=\"60.5\" width=\"66\" height=\"19.5\" rx=\"9.75\"/><\/g><path fill=\"#F9B817\" fill-rule=\"evenodd\" d=\"M60.5 22H72.5C75.54 22 78 24.46 78 27.5V52L69.25 45L60.5 52V22ZM68.5 28.5C67.672 28.5 67 29.172 67 30V34.75C67 35.578 67.672 36.25 68.5 36.25H70.5C71.328 36.25 72 35.578 72 34.75V30C72 29.172 71.328 28.5 70.5 28.5H68.5Z\"/><\/svg>", "ic_planner_stat_clock": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 96 96\" fill=\"none\"><title>Calendar with clock<\/title><desc>Green outline calendar and clock with yellow hands. All empty areas are transparent.<\/desc><defs><clipPath id=\"calendar-clock-clearance\" clipPathUnits=\"userSpaceOnUse\"><path clip-rule=\"evenodd\" fill-rule=\"evenodd\" d=\"M0 0H96V96H0V0ZM91.7 63.5A28.2 28.2 0 1 0 35.3 63.5A28.2 28.2 0 1 0 91.7 63.5Z\"/><\/clipPath><\/defs><g clip-path=\"url(#calendar-clock-clearance)\" stroke=\"#148B70\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"17.5\" width=\"64\" height=\"58.5\" rx=\"10.5\"/><path d=\"M12 36H76M29 11V24.5M61 11V24.5\"/><\/g><circle cx=\"63.5\" cy=\"63.5\" r=\"21.5\" stroke=\"#148B70\" stroke-width=\"6\"/><path d=\"M63 54.5V64.5L70.8 68.5\" stroke=\"#F9B817\" stroke-width=\"5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>", "img_reading_plan": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1602\" height=\"1032\" viewBox=\"0 0 1068 688\" fill=\"none\"><title>Hadith reading planner — books, clock and calendar<\/title><desc>Clean vector retracing based on the supplied screenshot illustration. Transparent outer background. Shapes, gradients, and the traced Arabic lettering are editable vector paths; no raster image is embedded.<\/desc><defs><linearGradient id=\"halo\" x1=\"370\" y1=\"30\" x2=\"680\" y2=\"610\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#E4F0E9\"/><stop offset=\"1\" stop-color=\"#DBEAE1\"/><\/linearGradient><linearGradient id=\"floor\" x1=\"494\" y1=\"493\" x2=\"532\" y2=\"658\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#DDEDE3\"/><stop offset=\"1\" stop-color=\"#E6F1E9\"/><\/linearGradient><linearGradient id=\"rustSpine\" x1=\"352\" y1=\"495\" x2=\"509\" y2=\"557\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#9F603D\"/><stop offset=\".55\" stop-color=\"#A56542\"/><stop offset=\"1\" stop-color=\"#8D4F31\"/><\/linearGradient><linearGradient id=\"rustTop\" x1=\"438\" y1=\"467\" x2=\"531\" y2=\"534\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#B98252\"/><stop offset=\"1\" stop-color=\"#A56A44\"/><\/linearGradient><linearGradient id=\"redPages\" x1=\"556\" y1=\"503\" x2=\"575\" y2=\"565\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FAEDD4\"/><stop offset=\".5\" stop-color=\"#FDF2DB\"/><stop offset=\"1\" stop-color=\"#F1E1C5\"/><\/linearGradient><linearGradient id=\"ochreSpine\" x1=\"185\" y1=\"392\" x2=\"520\" y2=\"491\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#E1BE82\"/><stop offset=\".62\" stop-color=\"#D6B37A\"/><stop offset=\"1\" stop-color=\"#C49A61\"/><\/linearGradient><linearGradient id=\"ochreTop\" x1=\"362\" y1=\"368\" x2=\"474\" y2=\"455\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#E9CD94\"/><stop offset=\"1\" stop-color=\"#CFA873\"/><\/linearGradient><linearGradient id=\"tanPages\" x1=\"566\" y1=\"441\" x2=\"586\" y2=\"498\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#EFE0C0\"/><stop offset=\".22\" stop-color=\"#FAEED4\"/><stop offset=\".8\" stop-color=\"#FCF1D9\"/><stop offset=\"1\" stop-color=\"#EEDDBC\"/><\/linearGradient><linearGradient id=\"greenSpine\" x1=\"217\" y1=\"313\" x2=\"407\" y2=\"405\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#30725A\"/><stop offset=\".55\" stop-color=\"#286A52\"/><stop offset=\"1\" stop-color=\"#205E4A\"/><\/linearGradient><linearGradient id=\"greenFlatTop\" x1=\"279\" y1=\"297\" x2=\"374\" y2=\"367\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#638F72\"/><stop offset=\"1\" stop-color=\"#3D7B5E\"/><\/linearGradient><linearGradient id=\"cover\" x1=\"359\" y1=\"183\" x2=\"573\" y2=\"378\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#4B826C\"/><stop offset=\".38\" stop-color=\"#3B7B63\"/><stop offset=\"1\" stop-color=\"#216D56\"/><\/linearGradient><linearGradient id=\"coverSpine\" x1=\"299\" y1=\"222\" x2=\"447\" y2=\"414\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#2A7056\"/><stop offset=\".5\" stop-color=\"#1E6A53\"/><stop offset=\"1\" stop-color=\"#1A624E\"/><\/linearGradient><linearGradient id=\"mainPages\" x1=\"546\" y1=\"353\" x2=\"569\" y2=\"427\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#DDCCA7\"/><stop offset=\".15\" stop-color=\"#F4E7CA\"/><stop offset=\".6\" stop-color=\"#F9EED4\"/><stop offset=\"1\" stop-color=\"#ECDDAD\"/><\/linearGradient><linearGradient id=\"gold\" x1=\"347\" y1=\"190\" x2=\"568\" y2=\"379\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#C1AD73\"/><stop offset=\".55\" stop-color=\"#B9A96B\"/><stop offset=\"1\" stop-color=\"#C7B67D\"/><\/linearGradient><linearGradient id=\"calBack\" x1=\"886\" y1=\"332\" x2=\"960\" y2=\"463\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#357961\"/><stop offset=\"1\" stop-color=\"#225E49\"/><\/linearGradient><linearGradient id=\"paper\" x1=\"727\" y1=\"303\" x2=\"880\" y2=\"553\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFF7E4\"/><stop offset=\".6\" stop-color=\"#FFF3DB\"/><stop offset=\"1\" stop-color=\"#FAEED4\"/><\/linearGradient><linearGradient id=\"calHeader\" x1=\"713\" y1=\"256\" x2=\"908\" y2=\"327\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#75A28A\"/><stop offset=\"1\" stop-color=\"#528871\"/><\/linearGradient><linearGradient id=\"ring\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop stop-color=\"#896B3D\"/><stop offset=\".45\" stop-color=\"#C5AB74\"/><stop offset=\"1\" stop-color=\"#8D6D43\"/><\/linearGradient><linearGradient id=\"tile\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#DFD4B8\"/><stop offset=\"1\" stop-color=\"#E7DDC4\"/><\/linearGradient><linearGradient id=\"clockRim\" x1=\"215\" y1=\"406\" x2=\"368\" y2=\"567\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#4B9A83\"/><stop offset=\".4\" stop-color=\"#33856D\"/><stop offset=\"1\" stop-color=\"#296E57\"/><\/linearGradient><radialGradient id=\"clockFace\" cx=\".37\" cy=\".38\" r=\".74\"><stop stop-color=\"#FFF5DE\"/><stop offset=\"1\" stop-color=\"#F7EAD1\"/><\/radialGradient><radialGradient id=\"hub\" cx=\".32\" cy=\".28\" r=\".8\"><stop stop-color=\"#BD9B5D\"/><stop offset=\"1\" stop-color=\"#A7834B\"/><\/radialGradient><\/defs><g id=\"illustration-backdrop\"><ellipse cx=\"516\" cy=\"342\" rx=\"335\" ry=\"316\" fill=\"url(#halo)\"/><path d=\"M238 365 C239 329 257 300 277 292 C263 268 265 245 279 231 C290 220 305 221 316 229 C313 202 330 181 348 181 C372 182 389 205 387 230 C406 223 421 225 432 239 C448 222 463 221 480 231 C479 209 496 181 515 177 C540 171 560 187 571 211 C581 212 589 218 597 226 C591 197 610 174 633 171 C658 168 682 188 687 214 L692 235 C717 223 741 229 750 249 C778 246 797 264 801 290 L817 369 Z\" fill=\"#CADFD3\" opacity=\".31\"/><path d=\"M40 546 C41 519 120 497 222 490 C385 471 785 477 924 509 C977 521 1016 529 1018 546 C1019 564 991 579 968 587 C973 608 947 625 897 637 C727 675 463 657 283 632 C163 617 77 592 49 569 C42 562 39 553 40 546 Z\" fill=\"url(#floor)\"/><path d=\"M129 577 C124 553 226 544 341 537 C457 525 659 529 796 524 C898 520 971 532 971 548 C969 568 898 576 822 576 C729 614 520 632 349 609 C240 613 144 602 129 583 Z\" fill=\"#BCD7C8\" opacity=\".53\"/><ellipse cx=\"276\" cy=\"579\" rx=\"148\" ry=\"23\" fill=\"#A9CAB7\" opacity=\".4\"/><path d=\"M366 558 C423 543 611 531 694 535 C731 537 722 553 690 565 C626 588 459 609 365 580 C349 574 349 563 366 558Z\" fill=\"#92BBA7\" opacity=\".4\"/><path d=\"M685 530 C758 509 881 508 937 529 C961 537 966 550 943 557 C880 578 771 572 698 552Z\" fill=\"#9EBFAA\" opacity=\".45\"/><\/g><g id=\"bottom-book\"><path d=\"M338 482 L515 440 L680 479 Q688 482 682 488 L503 540 L336 505 Z\" fill=\"url(#rustTop)\"/><path d=\"M344 491 L504 530 L504 580 Q501 585 495 583 L339 548 Z\" fill=\"url(#rustSpine)\"/><path d=\"M504 535 L676 487 L676 527 L503 578 Z\" fill=\"url(#redPages)\"/><path d=\"M339 543 L502 578 L681 529 Q687 528 689 535 Q690 539 683 541 L504 587 Q500 589 493 586 L337 552Z\" fill=\"#9F5D3A\"/><path d=\"M344 491 L502 532 L680 483\" stroke=\"#C18A58\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M512 542 L674 496 M511 552 L674 507 M511 562 L675 517\" stroke=\"#DBCAA9\" stroke-width=\"1.5\" opacity=\".37\"/><path d=\"M505 575 L678 530\" stroke=\"#FFEFDA\" stroke-width=\"2\" opacity=\".75\"/><path d=\"M425 514 Q426 537 427 568 M449 520 Q447 546 451 574\" stroke=\"#855032\" stroke-width=\"3\" opacity=\".43\"/><path d=\"M458 523 Q459 550 462 575\" stroke=\"#BB7C4E\" stroke-width=\"2\" opacity=\".4\"/><\/g><g id=\"middle-book\"><path d=\"M190 379 L358 341 L667 414 Q676 416 672 422 L517 469 L185 396 Q178 390 190 379Z\" fill=\"url(#ochreTop)\"/><path d=\"M186 390 L521 460 L520 512 Q518 519 508 515 L189 442 Q181 440 181 431 L181 402 Q181 394 186 390Z\" fill=\"url(#ochreSpine)\"/><path d=\"M192 385 L515 457 L670 418\" stroke=\"#F3D49B\" stroke-width=\"3\" opacity=\".8\"/><path d=\"M518 466 L660 430 Q665 430 665 436 L665 468 L526 509 Q520 511 520 504 L520 475 Q520 469 524 468Z\" fill=\"url(#tanPages)\"/><path d=\"M188 436 L510 514 Q518 518 525 515 L672 472\" stroke=\"#B58B55\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M528 475 L661 439 M528 485 L661 449 M528 495 L661 459\" stroke=\"#E8D5AD\" stroke-width=\"1.3\" opacity=\".53\"/><path d=\"M479 455 Q475 481 479 507\" stroke=\"#B99059\" stroke-width=\"4\" opacity=\".45\"/><path d=\"M191 398 L190 430\" stroke=\"#EACE93\" stroke-width=\"3\" opacity=\".7\"/><\/g><g id=\"flat-green-book\"><path d=\"M212 313 L318 285 L469 332 L364 372 Z\" fill=\"url(#greenFlatTop)\"/><path d=\"M211 318 L365 365 L408 376 L406 421 L217 376 Q208 375 207 366 L207 328 Q207 320 211 318Z\" fill=\"url(#greenSpine)\"/><path d=\"M213 316 L366 361\" stroke=\"#83A589\" stroke-width=\"3\" opacity=\".6\"/><path d=\"M245 329 L245 382 M338 354 L337 404\" stroke=\"#1D5D46\" stroke-width=\"4\" opacity=\".48\"/><\/g><g id=\"hadith-book\"><path d=\"M299 194 Q289 198 288 213 L286 249 Q286 268 295 279 L449 455 Q454 465 465 462 L677 404 Q683 402 680 396 L673 385 L460 444 L303 258 Z\" fill=\"#2A7057\"/><path d=\"M299 198 L461 397 L460 456 Q454 459 448 451 L297 281 Q287 271 288 254 L290 217 Q290 203 299 198Z\" fill=\"url(#coverSpine)\"/><path d=\"M461 403 L664 343 L664 381 Q664 386 670 390 L461 450Z\" fill=\"url(#mainPages)\"/><path d=\"M468 411 L659 354 M468 422 L659 365 M467 433 L661 378\" stroke=\"#DFCDA6\" stroke-width=\"1.7\" opacity=\".42\"/><path d=\"M469 443 L666 387\" stroke=\"#FFF1D5\" stroke-width=\"2.4\" opacity=\".77\"/><path d=\"M300 194 L514 132 Q516 131 518 134 L676 329 Q680 333 674 336 L460 400 Q456 402 453 398 L298 201 Q295 197 300 194Z\" fill=\"url(#cover)\" stroke=\"#28684F\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M306 198 L514 139 L669 330 L460 393Z\" stroke=\"#63947A\" stroke-width=\"3\" opacity=\".75\"/><path d=\"M330 200 L511 149 L650 329 L470 378 Z\" stroke=\"url(#gold)\" stroke-width=\"4.1\" stroke-linejoin=\"round\"/><path d=\"M350 211 L509 166 L631 320 L475 363 Z\" stroke=\"url(#gold)\" stroke-width=\"3.4\" stroke-linejoin=\"round\"/><path d=\"M302 212 C296 225 296 243 298 272 M315 225 C309 240 308 260 310 287\" stroke=\"#A89F61\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M361 282 C355 299 354 321 355 343 M371 292 C366 307 365 331 367 353\" stroke=\"#B4A56A\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M422 356 C417 373 415 391 417 412 M432 368 C427 383 427 402 427 422\" stroke=\"#B9AA70\" stroke-width=\"4.6\" stroke-linecap=\"round\"/><path d=\"M301 204 L455 398 L455 448\" stroke=\"#5E9374\" stroke-width=\"2\" opacity=\".75\"/><g id=\"arabic-title\" fill=\"#BEAD70\"><path fill-rule=\"evenodd\" d=\"M420.000,294.750 C420.000,293.418 420.908,293.108 421.900,294.100 C422.892,295.092 422.582,296.000 421.250,296.000 C420.250,296.000 420.000,295.750 420.000,294.750 Z M445.370,283.818 C442.831,282.868 441.923,282.035 442.101,280.819 C442.241,279.862 442.554,279.808 447.250,279.924 C453.073,280.068 457.275,279.379 458.724,278.042 C459.288,277.522 460.546,276.768 461.520,276.367 C464.212,275.259 465.000,274.218 465.000,271.768 C465.000,270.396 465.251,269.511 465.687,269.343 C466.065,269.198 467.218,269.681 468.250,270.415 C469.894,271.584 470.606,271.750 473.987,271.750 C476.523,271.750 478.130,271.515 478.673,271.064 C480.000,269.963 479.696,267.385 477.987,265.233 C476.409,263.248 476.300,262.353 477.603,262.101 C478.090,262.006 478.636,262.609 479.087,263.740 C479.546,264.890 480.412,265.836 481.514,266.389 C483.853,267.564 484.465,269.727 483.186,272.302 C482.671,273.338 481.614,274.650 480.836,275.218 C479.625,276.102 478.680,276.251 474.228,276.257 L469.033,276.265 L467.142,278.066 C466.101,279.057 463.225,280.787 460.750,281.910 C456.900,283.656 455.600,283.992 451.750,284.236 C448.504,284.442 446.726,284.325 445.370,283.818 Z M481.455,282.696 C480.889,282.014 480.925,281.791 481.690,281.232 C482.186,280.869 483.528,280.417 484.671,280.228 C485.815,280.039 487.170,279.663 487.683,279.393 C488.355,279.040 488.816,279.102 489.327,279.612 C490.305,280.591 489.661,281.955 488.070,282.272 C487.344,282.416 486.059,282.752 485.215,283.017 C483.062,283.694 482.224,283.622 481.455,282.696 Z M491.750,271.653 C490.306,271.276 489.500,270.505 489.500,269.499 C489.500,268.627 490.899,267.877 493.657,267.273 C494.694,267.046 495.316,266.410 496.021,264.857 C496.548,263.698 496.983,262.149 496.989,261.414 C496.998,260.325 496.675,259.970 495.241,259.497 C494.153,259.138 493.196,258.363 492.731,257.463 C492.317,256.664 491.421,255.644 490.740,255.197 C490.058,254.750 489.500,254.073 489.500,253.692 C489.500,252.681 491.335,252.846 492.097,253.926 C492.456,254.435 493.468,255.221 494.345,255.673 C495.223,256.125 496.308,257.115 496.756,257.872 C497.205,258.630 498.977,260.094 500.695,261.125 C503.217,262.639 504.310,263.000 506.371,263.000 C508.346,263.000 509.251,262.725 510.370,261.783 C511.166,261.113 512.758,260.189 513.908,259.728 C515.662,259.027 516.000,258.667 516.000,257.501 C516.000,256.736 515.590,255.604 515.089,254.986 C514.185,253.870 514.157,253.867 511.614,254.712 C510.205,255.180 508.196,255.493 507.151,255.407 C505.596,255.279 505.220,255.037 505.085,254.084 C504.880,252.639 506.180,251.147 508.480,250.186 C509.897,249.594 511.734,249.521 518.115,249.801 L526.000,250.148 L526.000,251.788 C526.000,252.690 526.354,253.782 526.786,254.214 C527.749,255.177 532.427,255.287 533.641,254.375 C534.367,253.830 536.000,250.093 536.000,248.977 C536.000,248.758 535.320,248.430 534.489,248.248 C533.413,248.011 532.704,247.380 532.029,246.056 C531.507,245.034 530.510,243.937 529.814,243.620 C529.118,243.303 528.194,242.359 527.761,241.522 C527.328,240.685 526.776,240.000 526.533,240.000 C525.938,240.000 521.208,233.943 520.801,232.660 C520.382,231.339 520.907,230.000 521.844,230.000 C522.250,230.000 523.559,230.801 524.754,231.780 C526.244,233.001 527.175,234.290 527.719,235.885 C528.480,238.120 529.518,239.457 533.655,243.527 C534.703,244.558 535.730,246.043 535.937,246.826 C536.157,247.653 536.889,248.529 537.685,248.915 C539.415,249.756 540.748,252.446 540.305,254.207 C539.823,256.127 534.416,259.979 532.070,260.073 C528.814,260.203 526.816,259.913 524.397,258.959 C523.091,258.444 521.701,258.146 521.310,258.296 C520.918,258.446 519.644,259.700 518.479,261.082 C517.283,262.501 515.465,263.982 514.305,264.483 C513.175,264.971 511.825,265.845 511.306,266.425 C510.028,267.854 507.337,268.275 504.361,267.513 C502.139,266.943 501.784,266.973 500.739,267.816 C500.102,268.330 498.831,269.350 497.915,270.083 C496.217,271.442 493.547,272.122 491.750,271.653 Z M445.100,266.900 C444.045,265.845 444.620,260.043 445.818,259.644 C446.115,259.545 446.996,260.682 447.776,262.172 C449.149,264.794 449.167,264.921 448.335,266.190 C447.420,267.587 446.081,267.881 445.100,266.900 Z M548.284,250.567 C547.859,249.744 547.058,248.927 546.505,248.752 C545.952,248.576 544.892,247.604 544.150,246.591 C543.408,245.579 542.407,244.412 541.924,244.000 C540.988,243.200 539.606,241.364 536.724,237.096 C535.739,235.637 534.615,234.321 534.226,234.172 C533.248,233.796 531.500,230.854 531.500,229.584 C531.500,228.413 533.044,227.357 534.140,227.777 C534.532,227.927 535.349,229.108 535.955,230.400 C536.561,231.693 538.407,234.167 540.057,235.898 C541.706,237.630 543.476,240.028 543.991,241.228 C544.526,242.478 545.372,243.551 545.971,243.741 C546.546,243.923 547.464,244.949 548.010,246.020 C548.556,247.090 549.466,248.214 550.032,248.517 C550.755,248.904 551.014,249.464 550.905,250.404 C550.683,252.316 549.235,252.405 548.284,250.567 Z M561.067,225.456 C560.343,224.606 558.994,223.111 558.069,222.133 C556.508,220.482 555.000,217.721 555.000,216.516 C555.000,216.230 556.115,216.000 557.500,216.000 C559.931,216.000 560.000,216.040 560.000,217.464 C560.000,219.245 561.151,220.500 562.786,220.500 C563.947,220.500 564.000,220.642 564.000,223.750 C564.000,226.409 563.853,227.000 563.192,227.000 C562.748,227.000 561.792,226.305 561.067,225.456 Z\"/><\/g><\/g><g id=\"calendar\"><path d=\"M926 298 Q932 297 934 306 L956 532 Q957 542 951 541 L878 527 L862 328Z\" fill=\"url(#calBack)\"/><path d=\"M932 305 L953 533\" stroke=\"#4D876D\" stroke-width=\"3\" opacity=\".75\"/><path d=\"M697 289 L929 328 L884 558 Q882 569 872 568 L674 530Z\" fill=\"#C9D6BC\"/><path d=\"M696 289 L925 331 L879 551 Q877 564 867 563 L677 528 L693 301Z\" fill=\"url(#paper)\"/><path d=\"M699 294 L919 334\" stroke=\"#FFF9E9\" stroke-width=\"2.6\" opacity=\".8\"/><path d=\"M699 258 Q700 252 706 252 L928 296 Q932 298 931 304 L925 334 L692 291Z\" fill=\"url(#calHeader)\"/><path d=\"M704 255 L926 299\" stroke=\"#8EB49A\" stroke-width=\"2.2\" opacity=\".65\"/><g id=\"calendar-grid\" transform=\"matrix(1 .17 -.2 1 696 292)\"><rect x=\"18\" y=\"41\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"64\" y=\"41\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"110\" y=\"41\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"156\" y=\"41\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"#448B70\"/><path d=\"M163 59 L170 66 L182 51\" stroke=\"#F9F5DD\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"92\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"64\" y=\"92\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"110\" y=\"92\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"156\" y=\"92\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"#2B7F65\"/><path d=\"M163 110 L170 117 L182 102\" stroke=\"#F9F5DD\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"143\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"64\" y=\"143\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><rect x=\"110\" y=\"143\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"#2B7F65\"/><path d=\"M117 161 L124 168 L136 153\" stroke=\"#F9F5DD\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"156\" y=\"143\" width=\"33\" height=\"35\" rx=\"1.6\" fill=\"url(#tile)\"/><\/g><ellipse cx=\"728\" cy=\"275\" rx=\"5.7\" ry=\"4.5\" fill=\"#376C50\" opacity=\".75\"/><path d=\"M727 272 C722 264 727 243 733 243 C741 243 737 257 737 258\" stroke=\"#87643D\" stroke-width=\"8.2\" stroke-linecap=\"round\"/><path d=\"M726 271 C723 262 728 244 733 244 C739 244 736 255 736 257\" stroke=\"#B79B63\" stroke-width=\"4.3\" stroke-linecap=\"round\"/><path d=\"M726 263 C727 252 730 246 733 246\" stroke=\"#DCC895\" stroke-width=\"1.7\" stroke-linecap=\"round\" opacity=\".85\"/><ellipse cx=\"769\" cy=\"284\" rx=\"5.7\" ry=\"4.5\" fill=\"#376C50\" opacity=\".75\"/><path d=\"M768 281 C763 273 768 252 774 252 C782 252 778 266 778 267\" stroke=\"#87643D\" stroke-width=\"8.2\" stroke-linecap=\"round\"/><path d=\"M767 280 C764 271 769 253 774 253 C780 253 777 264 777 266\" stroke=\"#B79B63\" stroke-width=\"4.3\" stroke-linecap=\"round\"/><path d=\"M767 272 C768 261 771 255 774 255\" stroke=\"#DCC895\" stroke-width=\"1.7\" stroke-linecap=\"round\" opacity=\".85\"/><ellipse cx=\"810\" cy=\"293\" rx=\"5.7\" ry=\"4.5\" fill=\"#376C50\" opacity=\".75\"/><path d=\"M809 290 C804 282 809 261 815 261 C823 261 819 275 819 276\" stroke=\"#87643D\" stroke-width=\"8.2\" stroke-linecap=\"round\"/><path d=\"M808 289 C805 280 810 262 815 262 C821 262 818 273 818 275\" stroke=\"#B79B63\" stroke-width=\"4.3\" stroke-linecap=\"round\"/><path d=\"M808 281 C809 270 812 264 815 264\" stroke=\"#DCC895\" stroke-width=\"1.7\" stroke-linecap=\"round\" opacity=\".85\"/><ellipse cx=\"851\" cy=\"302\" rx=\"5.7\" ry=\"4.5\" fill=\"#376C50\" opacity=\".75\"/><path d=\"M850 299 C845 291 850 270 856 270 C864 270 860 284 860 285\" stroke=\"#87643D\" stroke-width=\"8.2\" stroke-linecap=\"round\"/><path d=\"M849 298 C846 289 851 271 856 271 C862 271 859 282 859 284\" stroke=\"#B79B63\" stroke-width=\"4.3\" stroke-linecap=\"round\"/><path d=\"M849 290 C850 279 853 273 856 273\" stroke=\"#DCC895\" stroke-width=\"1.7\" stroke-linecap=\"round\" opacity=\".85\"/><ellipse cx=\"892\" cy=\"311\" rx=\"5.7\" ry=\"4.5\" fill=\"#376C50\" opacity=\".75\"/><path d=\"M891 308 C886 300 891 279 897 279 C905 279 901 293 901 294\" stroke=\"#87643D\" stroke-width=\"8.2\" stroke-linecap=\"round\"/><path d=\"M890 307 C887 298 892 280 897 280 C903 280 900 291 900 293\" stroke=\"#B79B63\" stroke-width=\"4.3\" stroke-linecap=\"round\"/><path d=\"M890 299 C891 288 894 282 897 282\" stroke=\"#DCC895\" stroke-width=\"1.7\" stroke-linecap=\"round\" opacity=\".85\"/><\/g><g id=\"clock\"><path d=\"M220 558 Q228 555 241 567 L232 590 Q229 598 220 594 Q214 592 216 583Z\" fill=\"#286A50\"/><path d=\"M338 566 Q346 561 352 565 L361 587 Q364 596 355 598 Q350 597 347 590Z\" fill=\"#28694F\"/><path d=\"M223 565 L221 586\" stroke=\"#4F8C6C\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".6\"/><ellipse cx=\"290\" cy=\"490\" rx=\"104\" ry=\"105\" fill=\"#286E56\"/><ellipse cx=\"286.5\" cy=\"486\" rx=\"103\" ry=\"104\" fill=\"url(#clockRim)\"/><path d=\"M191 513 C177 455 209 401 258 389 C303 377 338 394 361 421\" stroke=\"#67A58A\" stroke-width=\"3.5\" stroke-linecap=\"round\" opacity=\".62\"/><ellipse cx=\"289\" cy=\"489\" rx=\"85\" ry=\"88\" fill=\"#256D53\"/><ellipse cx=\"289\" cy=\"488\" rx=\"80.5\" ry=\"83.8\" fill=\"url(#clockFace)\"/><path d=\"M231 430 C260 399 308 398 339 422\" stroke=\"#FCF7E5\" stroke-width=\"1.5\" opacity=\".6\"/><g stroke-linecap=\"round\"><path d=\"M289 417 L289 427 M289 551 L289 562\" stroke=\"#35725C\" stroke-width=\"5.5\"/><path d=\"M222 488 L231 488 M351 488 L360 488\" stroke=\"#9C8B5D\" stroke-width=\"5.2\"/><path d=\"M242 440 L247 445 M335 536 L340 541 M339 438 L334 444 M242 538 L247 533\" stroke=\"#A6905C\" stroke-width=\"4.4\"/><\/g><path d=\"M291 484 L325 435\" stroke=\"#3F8C6F\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M293 481 L324 435\" stroke=\"#236F55\" stroke-width=\"4.8\" stroke-linecap=\"round\"/><circle cx=\"289\" cy=\"489\" r=\"11.4\" fill=\"url(#hub)\"/><path d=\"M215 557 C250 595 315 601 354 565\" stroke=\"#397E62\" stroke-width=\"3\" opacity=\".66\"/><\/g><\/svg>", "profile_active_days": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>সক্রিয় দিন<\/title><defs><linearGradient id=\"active-days-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1BA989\"/><stop offset=\"1\" stop-color=\"#179E7E\"/><\/linearGradient><linearGradient id=\"active-days-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC236\"/><stop offset=\"1\" stop-color=\"#F4AD20\"/><\/linearGradient><\/defs><g transform=\"translate(1.8 -1.8)\"><path fill=\"url(#active-days-green)\" fill-rule=\"evenodd\" d=\"M15.3 16H45C49.6 16 52.7 19.1 52.7 23.4V50.7C52.7 55.1 49.8 58.4 45.3 58.4H15C10.4 58.4 7.7 55.2 7.7 50.8V23.4C7.7 18.9 10.8 16 15.3 16ZM11.6 29V50.1C11.6 52.8 13.2 54.2 15.9 54.2H44.4C47.3 54.2 48.8 52.7 48.8 50.1V29H11.6Z\"/><path fill=\"url(#active-days-gold)\" d=\"M19.2 9.2C20.53 9.2 21.6 10.27 21.6 11.6V19.6C21.6 20.93 20.53 22 19.2 22C17.87 22 16.8 20.93 16.8 19.6V11.6C16.8 10.27 17.87 9.2 19.2 9.2ZM42 9.2C43.33 9.2 44.4 10.27 44.4 11.6V19.6C44.4 20.93 43.33 22 42 22C40.67 22 39.6 20.93 39.6 19.6V11.6C39.6 10.27 40.67 9.2 42 9.2Z\"/><\/g><\/svg>", "profile_best_streak": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>সেরা স্ট্রিক<\/title><defs><linearGradient id=\"best-streak-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1FA98A\"/><stop offset=\"1\" stop-color=\"#199F7D\"/><\/linearGradient><linearGradient id=\"best-streak-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC22F\"/><stop offset=\"1\" stop-color=\"#F4AE1D\"/><\/linearGradient><\/defs><g transform=\"translate(2 -0.75)\"><path fill=\"url(#best-streak-green)\" d=\"M15 16.8H11.1C7.7 16.8 5.8 18.8 5.8 22.1C5.8 28.3 10.3 33.9 17.1 35.7L19.3 32.2C13.6 30.9 9.6 26.8 9.6 22.1C9.6 21.1 10.1 20.6 11.1 20.6H15V16.8ZM44.5 16.8H48.9C52.3 16.8 54.2 18.8 54.2 22.1C54.2 28.3 49.7 33.9 42.9 35.7L40.7 32.2C46.4 30.9 50.4 26.8 50.4 22.1C50.4 21.1 49.9 20.6 48.9 20.6H44.5V16.8Z\"/><path fill=\"url(#best-streak-green)\" d=\"M16.5 11.3H43.3C44.9 11.3 45.8 12.2 45.8 13.8V25.9C45.8 34 40 40.3 32 42V47.9C32 49.5 34.1 50 36.9 50C39.2 50 41.3 51.4 41.3 53.5V54.2H17.6V53.5C17.6 51.4 19.6 50 22 50C24.8 50 27 49.5 27 47.9V42C19.1 40.3 13.3 34 13.3 25.9V14.2C13.3 12.3 14.5 11.3 16.5 11.3Z\"/><path fill=\"url(#best-streak-gold)\" d=\"M29.7 17.2L32.2 22L37.6 22.8L33.7 26.5L34.7 31.9L29.7 29.3L24.8 31.9L25.7 26.5L21.8 22.8L27.2 22L29.7 17.2Z\"/><\/g><\/svg>", "profile_bookmark": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>বুকমার্ক<\/title><defs><linearGradient id=\"bookmark-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1AA485\"/><stop offset=\"1\" stop-color=\"#189C7D\"/><\/linearGradient><linearGradient id=\"bookmark-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC43A\"/><stop offset=\"1\" stop-color=\"#F8B52B\"/><\/linearGradient><\/defs><g transform=\"translate(3.15 -2)\"><path fill=\"url(#bookmark-green)\" d=\"M16.6 11H33.3V30.6C33.3 33.2 35 34.3 37 33L40.8 30.1V54.7C40.8 56.1 39.3 56.9 38.2 56L26.3 45.5L14 56.1C12.6 57.3 11.3 56.4 11.3 54.8V16.5C11.3 13.4 13.5 11 16.6 11Z\"/><path fill=\"url(#bookmark-gold)\" d=\"M37.9 11H44.8C45.7 11 46.4 11.7 46.4 12.6V28.1L41.4 24.4L36.3 28.1V12.6C36.3 11.7 37 11 37.9 11Z\"/><\/g><\/svg>", "profile_note": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>নোট<\/title><defs><linearGradient id=\"note-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1BA486\"/><stop offset=\"1\" stop-color=\"#169B7C\"/><\/linearGradient><linearGradient id=\"note-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC435\"/><stop offset=\"1\" stop-color=\"#F7AF22\"/><\/linearGradient><\/defs><g transform=\"translate(-0.6 -2)\"><path fill=\"url(#note-green)\" d=\"M16.5 14.8H33.3C35.7 14.8 36.6 16.3 36.8 18.4L38 19.8L23.7 33.6C23.1 34.2 22.6 34.9 22.3 35.8L19.4 43.6C18.9 45.2 19.2 46.4 20.4 47.2C21.1 47.8 22.1 48 23.2 47.6L31.3 45.1C32.6 44.7 33.4 44.1 34.2 43.3L47 31.3C48 32.4 48.3 33.7 48.3 35.5V49.2C48.3 53.3 46 55.6 41.6 55.6H16.5C12.1 55.6 9.8 53.2 9.8 49V21.4C9.8 17 12.2 14.8 16.5 14.8Z\"/><path fill=\"url(#note-gold)\" d=\"M41 22.3C41.5 21.8 42.2 21.8 42.7 22.3L45.4 25C45.9 25.5 45.9 26.3 45.4 26.8L32.5 39.7C31.9 40.3 31.3 40.4 30.7 39.8L27.8 36.9C27.3 36.4 27.3 35.7 27.8 35.1L41 22.3Z\"/><path fill=\"url(#note-gold)\" d=\"M45 16.2L48 13.2C49.2 12 50.7 12 51.9 13.2L54 15.3C55.2 16.5 55.2 18.1 54 19.3L51 22.3C50.5 22.8 49.7 22.8 49.2 22.3L45 18C44.5 17.5 44.5 16.7 45 16.2Z\"/><\/g><\/svg>", "profile_pin": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>পিন<\/title><defs><linearGradient id=\"pin-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#19A687\"/><stop offset=\"1\" stop-color=\"#189D7D\"/><\/linearGradient><linearGradient id=\"pin-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC63B\"/><stop offset=\"1\" stop-color=\"#F9B622\"/><\/linearGradient><\/defs><g transform=\"translate(7 -6.5)\"><path fill=\"url(#pin-gold)\" d=\"M22.1 44.6H27.7V61.8C27.7 63.6 26.5 65 24.9 65C23.3 65 22.1 63.6 22.1 61.8V44.6Z\"/><path fill=\"url(#pin-green)\" d=\"M14.6 12H34.8C37 12 38 13.2 38 15C38 17.2 35.4 17.7 34.7 19L35 33.7C35 35 35.5 35.8 36.4 36.9L41.6 42.4C43 44.1 41.9 46.4 39.8 46.4H10C8 46.4 7.3 44.5 8.4 42.8L13.7 36.4C14.5 35.4 15.1 34.4 15.2 33L15.7 19.2C15.7 18.4 14.5 17.9 13.6 17.4C11.8 16.6 11.4 14.7 12.4 13.1C12.8 12.5 13.5 12 14.6 12Z\"/><\/g><\/svg>", "profile_reading": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>পড়া<\/title><defs><linearGradient id=\"reading-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1A9F82\"/><stop offset=\"1\" stop-color=\"#179B7B\"/><\/linearGradient><linearGradient id=\"reading-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC12F\"/><stop offset=\"1\" stop-color=\"#F8B327\"/><\/linearGradient><\/defs><g transform=\"translate(-3 -1)\"><path fill=\"url(#reading-green)\" d=\"M11.2 18.2C11.2 16.2 12.8 14.8 14.8 14.4C21.8 12.7 28.3 14.6 33.5 20V51.5C26.8 47.5 19.9 46.7 11.2 48.8V18.2Z\"/><path fill=\"url(#reading-green)\" d=\"M37.1 20C42.1 14.3 49 13.8 59 14.2V48.9C51.2 47 44.2 47.7 37.1 51.5V20Z\"/><path fill=\"url(#reading-gold)\" d=\"M37.1 20C41.8 14.1 48.4 14 58.7 14.2V17H54.7V37.5L47 32.3L37.1 37.9V20Z\"/><\/g><\/svg>", "profile_streak": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>স্ট্রিক<\/title><defs><linearGradient id=\"streak-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1DA88A\"/><stop offset=\"1\" stop-color=\"#199D7C\"/><\/linearGradient><linearGradient id=\"streak-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC333\"/><stop offset=\"1\" stop-color=\"#F8B023\"/><\/linearGradient><\/defs><g transform=\"translate(0.6 -2.5)\"><path fill=\"url(#streak-green)\" d=\"M27.6 8.9C27.7 14.5 22.8 19 18.1 24.3C13.1 29.7 9.7 34.9 9.7 41.2C9.7 48.2 13.8 53.7 19.7 56.7C17.1 47.8 21.3 43.6 25.8 39.1C28 36.9 29.2 34.7 30.6 32.3C32.2 36 34.2 37.9 37.3 40.5C42.4 44.8 44.9 49.2 42.8 56.7C49.1 52.7 53.1 47.1 53.1 40.2C53.1 32.9 49.7 26.4 44.1 21.6C41.9 23.2 39.7 26.6 37.4 28.1C35.7 25 35.8 20.9 34.1 16.9C32.8 13.6 30.7 10.9 27.6 8.9Z\"/><path fill=\"url(#streak-gold)\" d=\"M30.5 40.4C29.9 44 25.9 46.5 24.3 50.7C22.8 54.8 26.1 60.1 30.7 60.1C35.2 60.1 38 56.8 38 53C38 49.9 36.2 47.8 34.2 45.8C32.7 44.2 31.4 42.4 30.5 40.4Z\"/><\/g><\/svg>", "profile_time": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" fill=\"none\"><title>সময়<\/title><defs><linearGradient id=\"time-green\" x1=\"8\" y1=\"12\" x2=\"57\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#19A889\"/><stop offset=\"1\" stop-color=\"#149B7C\"/><\/linearGradient><linearGradient id=\"time-gold\" x1=\"25\" y1=\"12\" x2=\"46\" y2=\"59\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFC537\"/><stop offset=\"1\" stop-color=\"#F8B325\"/><\/linearGradient><\/defs><g transform=\"translate(-1 -1.5)\"><path fill=\"url(#time-green)\" fill-rule=\"evenodd\" d=\"M33 7.9A25.6 25.6 0 1 1 33 59.1A25.6 25.6 0 1 1 33 7.9ZM33 12.3A21.2 21.2 0 1 0 33 54.7A21.2 21.2 0 1 0 33 12.3Z\"/><path fill=\"url(#time-gold)\" d=\"M33 17.25C34.24 17.25 35.25 18.26 35.25 19.5V33.85H43C44.24 33.85 45.25 34.86 45.25 36.1C45.25 37.34 44.24 38.35 43 38.35H33C31.76 38.35 30.75 37.34 30.75 36.1V19.5C30.75 18.26 31.76 17.25 33 17.25Z\"/><\/g><\/svg>"};
+  const img = (n, w, h = w) => `<img class="i" alt="" width="${w}" height="${h}" src="data:image/svg+xml,${encodeURIComponent(SVG[n])}">`;
+  const N = (v) => Kit.bn(v), I = Kit.icons;
+  const sv = (p, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const TICK = `<svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.74 4.89 7.46 8.18M1.7 8.28l2.83 2.83.66-.67"/><path d="M14.3 4.89 8.08 11.11 5.26 8.28"/></svg>`;
+  const MORE = I.more;
+
+  /* =================== ডেটা + স্টেট: মঙ্গলবার, ১৫ ডিসেম্বর ২০২৬ =================== */
+  const TODAY = 15, TODAY_WD = 2, FIRST_WD = 2;             // রবি = ০; ১ ডিসেম্বর মঙ্গলবার
+  const WDS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'], WDN = ['র', 'সো', 'ম', 'বু', 'বৃ', 'শু', 'শ'];
+  const HADITHS = [
+    { n: 6018, t: 'যে আল্লাহ ও আখিরাতের দিনের প্রতি ঈমান রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।', r: 'আবু হুরায়রা (রা.) থেকে বর্ণিত' },
+    { n: 6116, t: 'এক ব্যক্তি নবী (সা.)-কে বলল, আমাকে উপদেশ দিন। তিনি বললেন, রাগ করো না। লোকটি কয়েকবার একই কথা বলল, তিনি প্রতিবারই বললেন, রাগ করো না।', r: 'আবু হুরায়রা (রা.) থেকে বর্ণিত' },
+    { n: 1, t: 'সকল কাজ নিয়তের ওপর নির্ভরশীল। প্রত্যেক ব্যক্তি তা-ই পাবে, যার সে নিয়ত করে।', r: 'উমর ইবনুল খাত্তাব (রা.) থেকে বর্ণিত' },
+    { n: 1894, t: 'রোজা ঢালস্বরূপ।', r: 'আবু হুরায়রা (রা.) থেকে বর্ণিত' },
+  ];
+  const ALL = [0, 1, 2, 3, 4, 5, 6];
+  const TIMES = ['সকাল ৭টা', 'দুপুর ১টা', 'বিকেল ৫টা', 'রাত ৯টা'];
+  let S, variant = 'a';
+  function seed(fresh) {
+    S = { goal: fresh ? null : 5, remind: !fresh, time: 'রাত ৯টা', read: fresh ? 0 : 1, base: fresh ? 0 : 12, best: fresh ? 0 : 27, total: fresh ? 0 : 486,
+      days: fresh ? [] : [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], told: false, tab: 'active', cur: 0, mode: 'plan', chap: new Set(), chart: 0, fresh,
+      plans: fresh ? [] : [
+        { name: 'চরিত্র গঠনের হাদিস', book: 'সহীহ বুখারী', ab: 'B', total: 30, read: 22, today: 1, target: 3, wd: ALL, remind: 'রাত ৯টা', left: '৩ দিন', end: '১৭ ডিসেম্বর, ২০২৬', ticks: new Set([0]) },
+        { name: 'প্রতি শুক্রবারের পড়া', book: 'সহীহ মুসলিম', ab: 'M', total: 100, read: 40, today: 0, target: 10, wd: [5], remind: null, left: 'চলতে থাকবে', end: 'চলতে থাকবে', ticks: new Set() },
+      ],
+      done: fresh ? [] : [{ name: 'রমজানের ৪০ হাদিস', book: 'সহীহ বুখারী', total: 40, read: 40 }] };
+  }
+  seed(false);
+
+  /* =================== নিয়ম: দিন পূরণ আর স্ট্রিক =================== */
+  const due = (p) => !p.paused && p.wd.includes(TODAY_WD);
+  const planMet = (p) => due(p) && p.today >= p.target;
+  const goalMet = () => S.goal !== null && S.read >= S.goal;
+  const hasTarget = () => S.goal !== null || S.plans.some((p) => !p.paused);
+  // যেকোনো একটা লক্ষ্য পূরণ হলেই দিন পূরণ; কোনো লক্ষ্য না থাকলে একটা হাদিস পড়লেই
+  const met = () => goalMet() || S.plans.some(planMet) || (!hasTarget() && S.read > 0);
+  const streak = () => S.base + (met() ? 1 : 0);
+  // হোম আর রিডারে কোন হিসাবটা দেখাবে: দৈনিক লক্ষ্য থাকলে সেটা, না থাকলে আজকের প্ল্যান
+  function current() {
+    if (S.goal !== null) return [Math.min(S.read, S.goal), S.goal];
+    const p = S.plans.find(due);
+    return p ? [Math.min(p.today, p.target), p.target] : null;
+  }
+  function afterRead() {
+    if (met() && !S.told) {
+      S.told = true; S.best = Math.max(S.best, streak());
+      Kit.snack(`${hasTarget() ? 'আজকের লক্ষ্য পূরণ হয়েছে' : 'আজকের পড়া গোনা হয়েছে'}, স্ট্রিক ${N(streak())} দিন`);
+    }
+  }
+
+  /* =================== APP SHELL =================== */
+  const NAV = (on) => `<nav class="bottom-nav">
+    <button data-go="home" class="${on === 'home' ? 'on' : ''}">${I.home}হোম</button>
+    <button aria-disabled="true">${I.book}বিষয়ভিত্তিক</button>
+    <button aria-disabled="true">${sv('<path d="M6 3h12v18l-6-4-6 4z"/>')}কালেকশন</button>
+    <button data-go="profile" class="${on === 'profile' ? 'on' : ''}">${I.user}প্রোফাইল</button></nav>`;
+  const QUICK = [['সর্বশেষ', 'ic_last_read'], ['জাম্প', 'ic_jump_to'], ['ওয়াক্ত', 'ic_home_prayer_time'], ['সাদাকা', 'ic_home_sadaqa'], ['ফিড', 'ic_home_feed'], ['রিলস', 'ic_home_reels'], ['কুইজ', 'ic_home_quiz'], ['ফ্ল্যাশকার্ড', 'ic_home_flashcards']];
+  const page = (title, sub, back, inner, fixed = '', after = '') => `<div class="pagebar"><header class="appbar"><button class="icon-btn" aria-label="পেছনে" data-go="${back}">${I.back}</button><h1>${title}${sub ? `<small>${sub}</small>` : ''}</h1></header></div><div class="body">${fixed}<div class="scroll">${inner}</div>${after}</div>`;
+  const tile = (ic, v, l) => `<div class="tile">${img(ic, 38)}<span class="tv"><b>${v}</b><small>${l}</small></span></div>`;
+  const bar = (a, b) => `<span class="bar"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></span>`;
+
+  /* =================== হোম =================== */
+  function homeStrip() {
+    const c = current(), k = variant, fl = img('profile_streak', k === 'c' ? 18 : 20), go = `<span class="go">${I.chevron}</span>`;
+    const st = `<span class="st">${fl}${N(streak())}${k === 'c' ? '' : ' দিন'}</span>`;
+    const line = k === 'b' ? `<span class="line"><i style="width:${met() ? 100 : c ? c[0] / c[1] * 100 : 0}%"></i></span>` : '';
+    let body;
+    if (!hasTarget()) body = `<span class="inv ${k === 'c' ? '' : 'grow'}">${k === 'c' ? 'লক্ষ্য ঠিক করুন' : 'রোজ হাদিস পড়ার লক্ষ্য ঠিক করুন'}</span>${streak() ? st : ''}`;
+    else if (met()) body = `<span class="ok">${I.check}</span><span class="${k === 'c' ? '' : 'grow'}">${k === 'c' ? 'আজ পূরণ' : 'আজকের লক্ষ্য পূরণ হয়েছে'}</span>${st}`;
+    else if (!c) body = `<span class="${k === 'c' ? '' : 'grow'}">আজ পড়ার দিন না</span>${st}`;
+    else if (k === 'a') body = `<span>আজ <b>${N(c[0])}/${N(c[1])}</b></span>${bar(c[0], c[1])}${st}`;
+    else body = `<span class="${k === 'c' ? '' : 'grow'}">আজ <b>${N(c[0])}/${N(c[1])}</b>${k === 'b' ? ' হাদিস' : ''}</span>${st}`;
+    return `<button class="hs ${k}" data-go="planner" aria-label="আজকের লক্ষ্য ও স্ট্রিক">${body}${go}${line}</button>`;
+  }
+  const home = () => `<div class="scroll" style="background:var(--scaffold)"><div class="hero ${variant === 'c' ? 'tab' : ''}"><div class="hero-bar"><button class="icon-btn" aria-label="মেনু">${sv('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button><h1>আল হাদিস</h1><button class="icon-btn" aria-label="সার্চ">${I.search}</button></div>
+    <p class="quote">"সকল কাজ নিয়তের ওপর নির্ভরশীল।"<small>[সহীহ বুখারী]</small></p></div>
+    <div class="dash ${variant === 'c' ? 'tab' : ''}">${homeStrip()}<div class="qgrid">${QUICK.map(([l, i]) => `<span class="qa">${img(i, 36)}${l}</span>`).join('')}</div><div class="more">${sv('<path d="M6 6l6 6 6-6M6 12l6 6 6-6"/>')}</div></div>
+    <div class="seg"><span class="on">অনলাইনে আছে</span><span>ডাউনলোড করা</span></div>
+    <button class="brow" data-chapter><span class="hex">B</span><span class="bm"><b>সহীহ বুখারী</b><small>ইমাম বুখারি</small></span><span class="bt"><b>${N(7563)}</b><small>হাদিস</small></span></button>
+    <div class="brow"><span class="hex m">M</span><span class="bm"><b>সহীহ মুসলিম</b><small>ইমাম মুসলিম</small></span><span class="bt"><b>${N(7547)}</b><small>হাদিস</small></span></div></div>${NAV('home')}`;
+
+  /* =================== পরিকল্পনা =================== */
+  const isDone = (d) => S.days.includes(d) || (d === TODAY && met());
+  const week = () => Array.from({ length: 7 }, (_, k) => { const d = TODAY - 6 + k; return `<span class="${isDone(d) ? 'd' : ''} ${d === TODAY ? 't' : ''}"><i></i>${WDN[(FIRST_WD + d - 1) % 7]}</span>`; }).join('');
+  const nowChip = (p) => p.paused ? '<span class="now off">বিরতিতে</span>' : !due(p) ? '<span class="now off">আজ পড়ার দিন না</span>'
+    : `<span class="now ${planMet(p) ? 'met' : ''}">${planMet(p) ? I.check : ''}আজ ${N(Math.min(p.today, p.target))}/${N(p.target)}</span>`;
+  const stat = (ic, l, v) => `<span class="pstat">${img(ic, 28)}<span><small>${l}</small><b>${v}</b></span></span>`;
+  function planCard(p, i) {
+    const pct = Math.round(p.read / p.total * 100);
+    return `<div class="pcard"><div class="ptop"><button class="ptop t" data-plan="${i}" style="text-align:left">${img('ic_planner_card_book', 40)}<span class="t"><b>${p.name}</b><small>মোট পড়েছেন: ${N(p.read)} / ${N(p.total)}</small></span></button><button class="icon-btn" aria-label="অন্যান্য অপশন" data-opt="${i}">${MORE}</button></div>
+      <button class="ppad" data-plan="${i}" style="display:block;width:100%;text-align:left"><span class="prow">${bar(p.read, p.total)}<b>${N(pct)}%</b></span><span style="display:block;margin:0 0 14px">${nowChip(p)}</span>
+      <span class="pstats">${stat('ic_planner_routine_color', 'বাকি আছে', p.paused ? 'বিরতিতে' : p.left)}${stat('ic_planner_stat_book', 'বই', p.book)}${stat(p.remind ? 'ic_planner_stat_bell' : 'ic_planner_stat_bell_off', 'পড়ার রিমাইন্ডার', p.remind || 'বন্ধ')}${stat('ic_planner_stat_clock', 'শেষ হবে', p.end)}</span></button></div>`;
+  }
+  function goalCard() {
+    if (S.goal === null) return `<button class="pcard gcard" data-goal-open><span class="ptop">${img('ic_planner_daily_goal_color', 36)}<span class="t"><b>দৈনিক লক্ষ্য</b><small>রোজ কয়টা হাদিস পড়বেন, ঠিক করুন</small></span><span style="color:var(--hint)">${I.chevron}</span></span></button>`;
+    return `<button class="pcard gcard" data-goal-open><span class="ptop">${img('ic_planner_daily_goal_color', 36)}<span class="t"><b>দৈনিক লক্ষ্য</b><small>দিনে ${N(S.goal)}টা, যেকোনো হাদিস</small></span><span class="now ${goalMet() ? 'met' : ''}">${goalMet() ? I.check : ''}আজ ${N(Math.min(S.read, S.goal))}/${N(S.goal)}</span></span>${bar(S.read, S.goal)}</button>`;
+  }
+  function planner() {
+    const active = S.tab === 'active';
+    const list = active
+      ? goalCard() + (S.plans.length ? S.plans.map(planCard).join('') + '<div style="height:70px"></div>'
+        : `<div class="pempty">${img('img_reading_plan', 190, 150)}<h3>এখন কোনো চলমান প্ল্যান নেই</h3><p>অল্প অল্প পড়ে গড়ে তুলুন নিয়মিত পড়ার অভ্যাস</p><button class="btn" data-go="editor">নতুন প্ল্যান তৈরি</button></div>`)
+      : S.done.length ? S.done.map((p) => `<div class="pcard"><div class="ptop">${img('ic_planner_card_book', 40)}<span class="t"><b>${p.name}</b><small>মোট পড়েছেন: ${N(p.read)} / ${N(p.total)} · ${p.book}</small></span></div><div class="ppad"><span class="prow" style="margin-bottom:0">${bar(1, 1)}<b>${N(100)}%</b></span></div></div>`).join('')
+        : `<div class="pempty">${img('img_reading_plan', 190, 150)}<h3>এখনও কোনো প্ল্যান সম্পন্ন হয়নি</h3><p>আপনার শেষ করা প্ল্যানগুলো এখানে থাকবে</p></div>`;
+    return page('হাদিস পড়ার প্ল্যান', '', 'home', `<div class="sum">${img('profile_streak', 38)}<span class="n"><b>${N(streak())} দিন</b><small>স্ট্রিক</small></span><span class="week">${week()}</span></div>
+      <div class="seg"><button class="${active ? 'on' : ''}" data-tab="active">চলমান</button><button class="${active ? '' : 'on'}" data-tab="done">সম্পন্ন</button></div><div style="height:4px"></div>${list}`, '',
+      active && S.plans.length ? `<button class="fab" data-go="editor" aria-label="নতুন প্ল্যান তৈরি">${I.plus}</button>` : '');
+  }
+
+  /* ---------- দৈনিক লক্ষ্যের শিট ---------- */
+  let G;
+  function goalSheet(fresh) {
+    if (fresh) G = { n: S.goal || 5, remind: S.goal === null ? true : S.remind, time: S.time };
+    document.getElementById('goal-body').innerHTML = `<span class="elab">দিনে কয়টা হাদিস পড়বেন?</span><div class="chips">${[1, 3, 5, 10].map((n) => `<button class="chip" data-gn="${n}" aria-pressed="${n === G.n}">${N(n)}টা</button>`).join('')}</div>
+      <p class="note">অ্যাপের যেখান থেকেই পড়ুন, গোনা হবে।</p>
+      <div class="between" style="margin-top:18px"><span class="elab" style="margin:0">পড়ার রিমাইন্ডার</span><button class="switch" role="switch" id="g-rem" aria-checked="${G.remind}" aria-label="পড়ার রিমাইন্ডার"></button></div>
+      ${G.remind ? `<div class="chips" style="margin-top:10px">${TIMES.map((t) => `<button class="chip" data-gt="${t}" aria-pressed="${t === G.time}">${t}</button>`).join('')}</div><p class="note">প্ল্যানের রিমাইন্ডার থাকলে সেদিন এটা আলাদা করে আসবে না।</p>` : ''}`;
+    document.getElementById('goal-foot').innerHTML = `${S.goal !== null ? '<button class="btn text left" id="g-off">লক্ষ্য বন্ধ করুন</button>' : ''}<button class="btn text" data-close>বাতিল</button><button class="btn" id="g-save">সেভ করুন</button>`;
+  }
+
+  /* ---------- নতুন প্ল্যান (এখনকার ফর্ম, ছোট করে) ---------- */
+  let E;
+  const newE = () => { E = { name: '৩০ দিনে নিয়মিত হাদিস', type: 0, book: 0, wd: [...ALL], goal: 3, remind: true, time: 'রাত ৯টা' }; };
+  const BOOKS = [['সহীহ বুখারী', 'B', 7563], ['সহীহ মুসলিম', 'M', 7547]];
+  function editor() {
+    return page('নতুন প্ল্যান তৈরি', '', 'planner', `<div class="esec"><span class="elab">প্ল্যানের নাম</span><div class="field"><input id="e-name" value="${E.name}" aria-label="প্ল্যানের নাম"></div>
+      <span class="elab">কী পড়তে চান?</span><div class="types">${['বই', 'অধ্যায়', 'নিজের বাছাই', 'র‍্যান্ডম'].map((t, i) => `<button class="ty" data-ty="${i}" aria-pressed="${i === E.type}">${t}</button>`).join('')}</div>
+      <span class="elab">বই</span><div class="chips">${BOOKS.map((b, i) => `<button class="chip" data-bk="${i}" aria-pressed="${i === E.book}">${b[0]}</button>`).join('')}</div></div>
+      <div class="esec"><span class="elab">পড়ার রুটিন</span><div class="wds">${[6, 0, 1, 2, 3, 4, 5].map((d) => `<button class="wd" data-wd="${d}" aria-pressed="${E.wd.includes(d)}" aria-label="${WDS[d]}">${WDN[d]}</button>`).join('')}</div>
+      ${E.wd.length < 7 ? '<p class="note">বাদ দেওয়া দিনগুলোতে স্ট্রিক বাড়বে না, ভাঙবেও না।</p>' : ''}
+      <span class="elab">প্রতিদিন কয়টি হাদিস</span><div class="chips">${[3, 5, 10, 20].map((n) => `<button class="chip" data-en="${n}" aria-pressed="${n === E.goal}">${N(n)}টি</button>`).join('')}</div>
+      <div class="between" style="margin-top:18px"><span class="elab" style="margin:0">পড়ার রিমাইন্ডার</span><button class="switch" role="switch" id="e-rem" aria-checked="${E.remind}" aria-label="পড়ার রিমাইন্ডার"></button></div>
+      ${E.remind ? `<div class="chips" style="margin-top:10px">${TIMES.map((t) => `<button class="chip" data-et="${t}" aria-pressed="${t === E.time}">${t}</button>`).join('')}</div>` : ''}</div>
+      <div style="padding:16px 14px"><button class="btn block" id="e-save">সেভ করুন</button></div>`);
+  }
+
+  /* ---------- প্ল্যানের বইয়ের তালিকা ---------- */
+  function plan() {
+    const p = S.plans[S.cur];
+    return page(p.name, '', 'planner', `<div style="height:14px"></div><button class="brow" data-read-plan style="align-items:flex-start;padding:18px 16px"><span class="hex ${p.ab === 'M' ? 'm' : ''}">${p.ab}</span><span class="bm"><span class="between"><b>${p.book}</b><span>${sv('<path d="M9 5l7 7-7 7"/>', 18)}</span></span><small style="font-size:14px">${N(p.total)}টি হাদিস • পড়া হয়েছে ${N(p.read)}টি</small><span class="prow" style="margin:4px 0 0">${bar(p.read, p.total)}<b>${N(Math.round(p.read / p.total * 100))}%</b></span></span></button>`, strip('plan'));
+  }
+
+  /* =================== রিডার: প্ল্যানের রিডার (টিক দিয়ে) আর অধ্যায়ের রিডার (স্ক্রল করে) =================== */
+  function strip(mode) {
+    const p = S.plans[S.cur], c = mode === 'plan' ? (due(p) ? [Math.min(p.today, p.target), p.target] : null) : current();
+    if (!c) return '';
+    return `<div class="gstrip fixed"><span>${mode === 'plan' ? 'আজকের পড়া' : 'আজকের লক্ষ্য'}</span>${bar(c[0], c[1])}<b>${N(c[0])}/${N(c[1])}</b></div>`;
+  }
+  function reader() {
+    const isPlan = S.mode === 'plan', p = S.plans[S.cur], on = isPlan ? p.ticks : S.chap;
+    const b = isPlan ? p : { book: 'সহীহ বুখারী', ab: 'B' };
+    const cards = (b.ab === 'M' ? [{ n: 223, t: 'পবিত্রতা ঈমানের অর্ধেক।', r: 'আবু মালিক আশআরী (রা.) থেকে বর্ণিত' }] : HADITHS).map((h, i) => `<article class="hcard" data-i="${i}"><div class="hh"><span class="hex ${b.ab === 'M' ? 'm' : ''}">${b.ab}</span><div class="hm"><b>${b.book}</b><span>হাদিস: ${N(h.n)}</span></div>
+      ${isPlan ? `<button class="tick ${on.has(i) ? 'on' : ''}" data-tick="${i}" aria-pressed="${on.has(i)}" aria-label="পড়া হয়েছে হিসেবে চিহ্নিত করুন">${TICK}</button>` : `<span class="tick ${on.has(i) ? 'on' : ''}">${TICK}</span>`}<span class="gpill">সহিহ হাদিস</span></div><p class="translation">${h.t}</p><p class="narrator">${h.r}</p></article>`).join('');
+    return page(b.book, isPlan ? 'প্ল্যানের বিস্তারিত' : 'আদব', isPlan ? 'plan' : 'home', cards + `<div class="chap-end ${isPlan ? 'short' : ''}">${isPlan ? 'পড়া হলে টিক চিহ্ন দিন' : 'অধ্যায় শেষ'}</div>`, strip(S.mode));
+  }
+  function refreshReader() { const g = document.querySelector('.screen[data-screen="reader"] .gstrip'); if (g) g.outerHTML = strip(S.mode); }
+  function toggleTick(i, btn) {
+    const p = S.plans[S.cur], add = !p.ticks.has(i), d = add ? 1 : -1;
+    add ? p.ticks.add(i) : p.ticks.delete(i);
+    p.today = Math.max(0, p.today + d); p.read += d; S.read = Math.max(0, S.read + d); S.total += d;   // টিক = দিনের মোট পড়াতেও +১
+    btn.classList.toggle('on', add); btn.setAttribute('aria-pressed', add); refreshReader(); if (add) afterRead();
+  }
+  function scrollRead(i, card) { S.chap.add(i); S.read++; S.total++; card?.querySelector('.tick').classList.add('on'); refreshReader(); afterRead(); }
+  function watch() {
+    const sc = document.querySelector('.screen[data-screen="reader"] .scroll');
+    sc.addEventListener('scroll', () => { if (!sc.isConnected || Kit.current !== 'reader') return; const y = sc.getBoundingClientRect().top + 40; Kit.$$('.hcard', sc).forEach((c) => { const i = +c.dataset.i; if (!S.chap.has(i) && c.getBoundingClientRect().bottom < y) scrollRead(i, c); }); }, { passive: true });
+  }
+
+  /* =================== প্রোফাইল =================== */
+  function calendar() {
+    let h = '<span></span>'.repeat(FIRST_WD);
+    for (let d = 1; d <= 31; d++) h += `<span class="${isDone(d) ? 'd' : d > TODAY ? 'f' : ''} ${d === TODAY ? 't' : ''}">${N(d)}</span>`;
+    return h;
+  }
+  const CH = [[[14, 9, 21, 7, 12, 16, 6], ['বু', 'বৃ', 'শু', 'শ', 'র', 'সো', 'ম']], [[40, 62, 55, 24], ['১ম', '২য়', '৩য়', '৪র্থ']], [[180, 240, 210, 320, 280, 360], ['জুলাই', 'আগ', 'সেপ্ট', 'অক্টো', 'নভে', 'ডিসে']]];
+  function chart() {
+    const [raw, l] = CH[S.chart], v = S.fresh ? raw.map(() => 0) : raw, mx = Math.max(10, ...v) * 1.2, x = (i) => 30 + i * 280 / (v.length - 1), y = (a) => 110 - a / mx * 100;
+    return `<svg class="chart" viewBox="0 0 330 135" role="img" aria-label="পড়ার সময়"><g style="stroke:var(--divider)" stroke-dasharray="5 5">${[10, 43, 77, 110].map((a) => `<line x1="26" x2="324" y1="${a}" y2="${a}"/>`).join('')}</g><polyline points="${v.map((a, i) => `${x(i)},${y(a)}`).join(' ')}" style="fill:none;stroke:var(--primary)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${v.map((a, i) => `<circle cx="${x(i)}" cy="${y(a)}" r="4" style="fill:var(--primary)"/><text x="${x(i)}" y="130" text-anchor="middle">${l[i]}</text>`).join('')}</svg>`;
+  }
+  const profile = () => `<header class="appbar"><h1 style="text-align:center">প্রোফাইল</h1></header><div class="body"><div class="scroll"><div style="height:14px"></div>
+    <div class="pbox"><div class="acc"><span class="av">${I.user}</span><span><b>লগইন</b><small>বুকমার্ক, পিন, নোট এবং লাইফটাইম অ্যাক্টিভিটি সেভ রাখতে লগইন করুন</small></span></div><div class="acc3"><span>Google</span><span>এক্সপোর্ট</span><span>ইম্পোর্ট</span></div></div>
+    <h2 class="sec">সর্বমোট কার্যক্রম</h2><div class="pbox four">${[['profile_reading', S.total, 'পড়া'], ['profile_bookmark', S.fresh ? 0 : 34, 'বুকমার্ক'], ['profile_pin', S.fresh ? 0 : 6, 'পিন'], ['profile_note', S.fresh ? 0 : 11, 'নোট']].map(([i, v, l]) => `<span>${img(i, 34)}<b>${N(v)}</b><small>${l}</small></span>`).join('')}</div>
+    <h2 class="sec">লাইফটাইম অ্যাক্টিভিটি</h2><div class="pbox"><div class="tiles">${tile('profile_time', S.fresh ? '০ মি' : '৩৮ ঘ ৩০ মি', 'সময়')}${tile('profile_active_days', N(S.fresh ? (S.read ? 1 : 0) : 186), 'সক্রিয় দিন')}${tile('profile_streak', N(streak()), 'স্ট্রিক')}${tile('profile_best_streak', N(Math.max(S.best, streak())), 'সেরা স্ট্রিক')}</div></div>
+    <h2 class="sec">পড়ার ক্যালেন্ডার</h2><div class="pbox"><b style="color:var(--title);font-size:15px">ডিসেম্বর ২০২৬</b><div class="calh">${WDN.map((w) => `<span>${w}</span>`).join('')}</div><div class="cal">${calendar()}</div><div class="legend"><i></i>লক্ষ্য পূরণ</div></div>
+    <h2 class="sec">আমার প্ল্যান</h2><button class="pbox mine" data-go="planner">${img('ic_planner_card_book', 38)}<span class="t"><b>${N(S.plans.length)}টি চলমান</b><small>${N(S.done.length)}টি সম্পন্ন</small></span><span style="color:var(--hint)">${I.chevron}</span></button>
+    <div class="pbox" style="margin-top:20px"><div class="tabs">${['সাপ্তাহিক', 'মাসিক', 'বার্ষিক'].map((t, i) => `<button class="${i === S.chart ? 'on' : ''}" data-chart="${i}">${t}</button>`).join('')}</div>${chart()}</div></div></div>${NAV('profile')}`;
+
+  /* =================== RENDER + WIRING =================== */
+  const R = { home, planner, editor, plan, reader, profile };
+  const paint = (id, keep) => { const el = document.querySelector(`.screen[data-screen="${id}"]`), y = keep ? el.querySelector('.scroll')?.scrollTop : 0; el.innerHTML = R[id](); if (y) el.querySelector('.scroll').scrollTop = y; };
+  let prev = null;
+  Kit.onScreen((id) => {
+    if (id === 'editor' && prev !== 'editor') newE();
+    // প্ল্যান না থাকলে প্ল্যানের স্ক্রিনগুলোর বদলে যেটুকু দেখানোর মতো আছে সেটাই
+    if (id === 'plan' && !S.plans.length) return Kit.show('planner');
+    if (id === 'reader' && S.mode === 'plan' && !S.plans.length) S.mode = 'chapter';
+    prev = id; paint(id);
+    // কিট স্ক্রিন বদলালে সব চিপের চাপা অবস্থা মুছে দেয়, তাই হোমের স্টাইলটা আবার বসানো
+    ['a', 'b', 'c'].forEach((k) => document.getElementById('v-' + k)?.setAttribute('aria-pressed', k === variant));
+    if (id === 'reader' && S.mode === 'chapter') watch();
+  });
+  document.addEventListener('click', (e) => {
+    const q = (s) => e.target.closest(s); let t;
+    if (q('[data-chapter]')) { S.mode = 'chapter'; Kit.show('reader'); }
+    if (q('[data-read-plan]')) { S.mode = 'plan'; Kit.show('reader'); }
+    if (q('.kit-chip[data-go="reader"]') && S.plans.length) { S.mode = 'plan'; S.cur = 0; Kit.show('reader'); }
+    if ((t = q('[data-plan]'))) { S.cur = +t.dataset.plan; Kit.show('plan'); }
+    if ((t = q('[data-tab]'))) { S.tab = t.dataset.tab; paint('planner'); }
+    if ((t = q('[data-tick]'))) toggleTick(+t.dataset.tick, t);
+    if ((t = q('[data-chart]'))) { S.chart = +t.dataset.chart; paint('profile', true); }
+    // লক্ষ্যের শিট
+    if (q('[data-goal-open]')) { goalSheet(true); Kit.open('sheet-goal'); }
+    if ((t = q('[data-gn]'))) { G.n = +t.dataset.gn; goalSheet(); }
+    if (q('#g-rem')) { G.remind = !G.remind; goalSheet(); }
+    if ((t = q('[data-gt]'))) { G.time = t.dataset.gt; goalSheet(); }
+    if (q('#g-save')) { S.goal = G.n; S.remind = G.remind; S.time = G.time; S.told = met(); Kit.closeAll(); paint('planner'); Kit.snack('দৈনিক লক্ষ্য সেভ হয়েছে'); }
+    if (q('#g-off')) { S.goal = null; S.told = met(); Kit.closeAll(); paint('planner'); Kit.snack('দৈনিক লক্ষ্য বন্ধ করা হয়েছে'); }
+    // প্ল্যানের বিরতি
+    if ((t = q('[data-opt]'))) { S.cur = +t.dataset.opt; const p = S.plans[S.cur]; document.getElementById('po-name').textContent = p.name; document.getElementById('po-pause').textContent = p.paused ? 'প্ল্যান চালু করুন' : 'প্ল্যান বিরতি দিন'; Kit.open('sheet-plan'); }
+    if (q('#po-pause')) { const p = S.plans[S.cur]; p.paused = !p.paused; Kit.closeAll(); paint('planner'); Kit.snack(p.paused ? `${p.name} প্ল্যানটি পজ করা হয়েছে` : `${p.name} প্ল্যানটি শুরু করা হয়েছে`); }
+    // নতুন প্ল্যান
+    const en = document.getElementById('e-name'); if (en && E) E.name = en.value;
+    if ((t = q('[data-ty]'))) { E.type = +t.dataset.ty; paint('editor', true); }
+    if ((t = q('[data-bk]'))) { E.book = +t.dataset.bk; paint('editor', true); }
+    if ((t = q('[data-wd]'))) { const d = +t.dataset.wd; E.wd = E.wd.includes(d) ? (E.wd.length > 1 ? E.wd.filter((x) => x !== d) : E.wd) : [...E.wd, d]; paint('editor', true); }
+    if ((t = q('[data-en]'))) { E.goal = +t.dataset.en; paint('editor', true); }
+    if (q('#e-rem')) { E.remind = !E.remind; paint('editor', true); }
+    if ((t = q('[data-et]'))) { E.time = t.dataset.et; paint('editor', true); }
+    if (q('#e-save')) {
+      const b = BOOKS[E.book];
+      S.plans.push({ name: E.name.trim().replace(/[<>&]/g, '') || 'নতুন প্ল্যান', book: b[0], ab: b[1], total: b[2], read: 0, today: 0, target: E.goal, wd: E.wd, remind: E.remind ? E.time : null, left: 'চলতে থাকবে', end: 'পড়া শেষ হলে', ticks: new Set() });
+      S.tab = 'active'; Kit.show('planner'); Kit.snack('প্ল্যান সেভ হয়েছে');
+    }
+    // পাশের কন্ট্রোল
+    if ((t = q('#v-a,#v-b,#v-c'))) { variant = t.id.slice(2); Kit.show('home'); }
+    if (q('#x-new')) { seed(true); Kit.show('home'); }
+    if (q('#x-reset')) { seed(false); Kit.show('home'); }
+    if (q('#x-read')) { S.read++; S.total++; paint(Kit.current, true); if (Kit.current === 'reader' && S.mode === 'chapter') watch(); afterRead(); }
+  });
+  Kit.$$('[data-icon]').forEach((b) => { b.innerHTML = I[b.dataset.icon]; });
+
+  Kit.init({ demo: 1, name: 'গ্রিডের মাথায় এক লাইন',
+    extra: '<button class="kit-chip" type="button" id="v-a" aria-pressed="true">হোম ক: রঙিন মাথা</button><button class="kit-chip" type="button" id="v-b" aria-pressed="false">হোম খ: দাগটাই প্রোগ্রেস</button><button class="kit-chip" type="button" id="v-c" aria-pressed="false">হোম গ: মাথায় ট্যাব</button><button class="kit-chip" type="button" id="x-read">একটা হাদিস পড়া</button><button class="kit-chip" type="button" id="x-new">নতুন ইউজার</button><button class="kit-chip" type="button" id="x-reset">শুরু থেকে</button>',
+    screens: [
+      { id: 'home', label: 'হোম' }, { id: 'planner', label: 'পরিকল্পনা' }, { id: 'editor', label: 'নতুন প্ল্যান' },
+      { id: 'plan', label: 'প্ল্যানের বই' }, { id: 'reader', label: 'প্ল্যানের রিডার' }, { id: 'profile', label: 'প্রোফাইল' },
+    ] });
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বন্ধুদের ইনভাইট করুন — ডেমো ১ · অ্যাপের ধাঁচে</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<style>
+  /* =================== APP SHELL (অ্যাপের এখনকার UI; daily_goal ডেমোর মতো) =================== */
+  :root{--pd:var(--primary-dark)}
+  :root[data-theme="dark"]{--pd:var(--primary)}
+  .snack:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+  .ic{width:22px;height:22px}
+  .hero{background:linear-gradient(180deg,var(--appbar),var(--primary));color:var(--on-appbar);padding:4px 8px 74px}
+  .hero-bar{display:flex;align-items:center;height:52px}
+  .hero-bar h1{flex:1;text-align:center;margin:0;font-size:20px;font-weight:700}
+  .hero-bar .icon-btn{color:var(--on-appbar)}
+  .quote{text-align:center;font-size:15px;line-height:1.6;padding:6px 22px 0}
+  .quote small{display:block;margin-top:8px;opacity:.9}
+  .dash{margin:-62px 14px 0;position:relative;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 6px 14px}
+  .qgrid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:14px}
+  .qa{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;color:var(--title)}
+  .qa i{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--pd);display:grid;place-items:center}
+  .qa i svg{width:22px;height:22px}
+  .seg{display:flex;margin:14px 14px 10px;padding:3px;border:1.5px solid var(--primary);border-radius:10px;background:var(--card)}
+  .seg span{flex:1;height:36px;display:grid;place-items:center;border-radius:7px;font-size:14.5px;color:var(--body)}
+  .seg span.on{background:var(--primary);color:var(--on-appbar);font-weight:700}
+  .brow{display:flex;align-items:center;gap:14px;margin:0 14px 10px;padding:14px 16px;border-radius:10px;background:var(--card);box-shadow:var(--shadow)}
+  .hex{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--on-appbar);font-weight:700;font-size:14px;background:var(--grade-sahih);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+  .bm{flex:1;min-width:0;display:flex;flex-direction:column}
+  .bm b{color:var(--title);font-size:16px}
+  .bm small{color:var(--hint);font-size:13px}
+  .bottom-nav svg{width:22px;height:22px}
+  .pagebar{background:var(--appbar)}
+  .appbar.c h1{text-align:center;margin-right:40px}
+  .body{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--scaffold);border-radius:20px 20px 0 0;margin-top:-2px;overflow:hidden}
+  /* ড্রয়ার (HomePageDrawer) */
+  .drawer-scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  .drawer{position:absolute;top:0;bottom:0;left:0;width:78%;background:var(--card);transform:translateX(-100%);transition:transform .25s;z-index:21;display:flex;flex-direction:column}
+  .home-wrap.dopen .drawer{transform:none}
+  .home-wrap.dopen .drawer-scrim{opacity:1;pointer-events:auto}
+  .dhead{background:linear-gradient(180deg,var(--appbar),var(--primary));color:var(--on-appbar);padding:36px 18px 18px;font-size:20px;font-weight:700}
+  .ditem{display:flex;align-items:center;gap:14px;padding:14px 18px;font-size:15.5px;color:var(--title);width:100%;text-align:left}
+  .ditem svg{color:var(--pd)}
+  .ditem[aria-disabled="true"]{color:var(--hint)}
+  .ditem[aria-disabled="true"] svg{color:var(--hint)}
+  .tapme{animation:tap 1.6s ease-in-out 2}
+  @keyframes tap{50%{background:rgba(255,255,255,.28)}}
+
+  /* =================== FEATURE: ইনভাইট আর রিওয়ার্ড (PR #177-এর Flutter UI) =================== */
+  /* InvitationCard: radius 8, padding 16 */
+  .icard{margin:0 14px 16px;padding:16px;border-radius:8px;background:var(--card)}
+  .icard.bd{border:1px solid var(--divider)}
+  .icard.grad{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:var(--on-appbar)}
+  .icard h3{margin:0;font-size:17px;color:var(--title)}
+  .icard p{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:var(--body)}
+  .icard.grad h3,.icard.grad p{color:var(--on-appbar)}
+  .pts{display:flex;align-items:center;gap:12px;min-height:112px}
+  .pts .big{display:block;font-size:40px;font-weight:700;line-height:1.15;margin:6px 0 4px}
+  .pts img{width:88px;height:88px;flex:none}
+  .row{display:flex;align-items:center;gap:8px}
+  .row h3{flex:1}
+  .tbtn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;background:var(--tint);color:var(--pd);font-weight:700;font-size:13.5px}
+  .tbtn svg{width:14px;height:14px}
+  .count{margin-top:12px;color:var(--pd);font-size:14.5px}
+  .bar{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13.5px;color:var(--body)}
+  .bar .progress{flex:1;height:8px;background:var(--scaffold)}
+  .impact{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .impact div{padding:12px;border:1px solid var(--divider);border-radius:8px}
+  .impact b{display:block;font-size:28px;color:var(--title)}
+  .impact span{font-size:14px;color:var(--body)}
+  .recent{margin-top:16px;padding:12px;border:1px solid var(--divider);border-radius:8px}
+  .rrow{display:flex;gap:12px;align-items:flex-start}
+  .rrow+.rrow{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+  .av{width:40px;height:40px;border-radius:50%;background:var(--scaffold);color:var(--primary);display:grid;place-items:center;flex:none}
+  .rinfo{flex:1;min-width:0}
+  .rinfo b{display:block;font-size:16px;color:var(--title)}
+  .rinfo span{display:block;margin-top:4px;font-size:14.5px;color:var(--body);word-break:break-all}
+  .rinfo small{display:block;margin-top:4px;font-size:13px;color:var(--body)}
+  .foot{flex:none;padding:12px 14px;background:var(--scaffold)}
+  .foot .btn{height:48px;border-radius:12px}
+  /* শেয়ারের পেজ (InviteFriendsPage) */
+  .mot{display:flex;gap:12px;align-items:center}
+  .mot img{width:88px;height:96px;flex:none}
+  .link{margin-top:16px;padding:12px;border-radius:8px;background:var(--scaffold);color:var(--pd);font-size:14px;direction:ltr;text-align:left;word-break:break-all}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .acts .btn{height:44px;border-color:var(--primary);opacity:.6;cursor:default}
+  .step{display:flex;gap:12px;margin-top:20px;font-size:15px;color:var(--title);line-height:1.5}
+  .step i{width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--on-appbar);display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
+  /* রিওয়ার্ড স্টোর (GiftStorePage) */
+  .balrow{display:flex;align-items:center;gap:12px}
+  .balrow h3{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:20px;background:rgba(255,255,255,.16);font-weight:700;font-size:14.5px}
+  .pill img,.coinpts img{width:24px;height:24px}
+  .tabs{display:flex;margin:0 14px 14px;padding:3px;border:1.5px solid var(--primary);border-radius:10px;background:var(--card)}
+  .tabs button{flex:1;height:36px;border-radius:7px;font-size:14px;color:var(--body)}
+  .tabs button.on{background:var(--primary);color:var(--on-appbar);font-weight:700}
+  .gift{display:flex;gap:12px;margin:0 14px 12px;padding:16px;border-radius:8px;background:var(--card);border:1px solid var(--divider)}
+  .gift>img{width:76px;height:88px;object-fit:contain;flex:none}
+  .gift .gi{flex:1;min-width:0}
+  .gift h4{margin:0;font-size:16.5px;color:var(--title)}
+  .gift p{margin:4px 0 0;font-size:14.5px;color:var(--body);line-height:1.45}
+  .gact{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .gact b{color:var(--pd);font-size:14px}
+  .gact .btn{height:34px;padding:0 14px;font-size:14px;border-radius:8px}
+  .btn[disabled]{background:var(--divider);color:var(--body)}
+  .claimed{padding:4px 10px;border-radius:8px;background:var(--tint);color:var(--pd);font-weight:700;font-size:13.5px}
+  .need{margin-top:8px;font-size:13.5px;color:var(--body)}
+  /* খালি অবস্থা (HomeBooksEmptyState) */
+  .empty-s{text-align:center;padding:8px 22px}
+  .empty-s img{width:96px;height:104px}
+  .empty-s h3{margin:10px 0 6px;font-size:17px;color:var(--title)}
+  .empty-s p{margin:0;font-size:14.5px;color:var(--body);line-height:1.5}
+  .pt{display:flex;gap:10px;align-items:center;text-align:left;margin-top:12px;font-size:14.5px;color:var(--title)}
+  .pt i{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--pd);display:grid;place-items:center;flex:none}
+  .pt i svg{width:18px;height:18px}
+  /* ক্লেইমের পেজ (ClaimRewardPage) */
+  .gsum{display:flex;gap:16px;align-items:center}
+  .gsum>img{width:76px;height:88px;object-fit:contain}
+  .coinpts{display:inline-flex;align-items:center;gap:6px;color:var(--pd);font-weight:700;font-size:14.5px;margin-top:8px}
+  .of{position:relative;margin-top:16px}
+  .of label{position:absolute;left:10px;top:-9px;padding:0 4px;background:var(--card);font-size:12.5px;color:var(--body)}
+  .of input,.of textarea{width:100%;padding:14px 12px;border-radius:8px;border:1px solid var(--divider);background:var(--card);color:var(--title);font:inherit;font-size:15px;outline:none;resize:none}
+  .of textarea{min-height:104px}
+  .of input:focus,.of textarea:focus{border-color:var(--primary)}
+  .of.err input,.of.err textarea{border-color:var(--error)}
+  .errt{margin:6px 0 0 12px;font-size:13px;color:var(--error)}
+  /* সফলতার পেজ (RewardClaimSuccessPage) */
+  .done{text-align:center}
+  .tick{width:72px;height:72px;margin:4px auto 16px;border-radius:50%;background:var(--primary);color:var(--on-appbar);display:grid;place-items:center;animation:pop .4s ease-out}
+  .tick svg{width:38px;height:38px}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+  .msg{display:flex;gap:10px;align-items:flex-start;margin-top:16px;text-align:left;font-size:14.5px;color:var(--body);line-height:1.5}
+  .msg svg{color:var(--primary);flex:none}
+  .remain{margin-top:16px;padding:16px;border:1px solid var(--divider);border-radius:8px;text-align:center;font-size:14.5px;color:var(--body)}
+  .remain .coinpts{display:flex;justify-content:center}
+</style>
+</head>
+<body>
+<main class="kit-stage">
+  <div class="phone">
+    <div class="viewport">
+      <section class="screen" data-screen="home"></section>
+      <section class="screen" data-screen="invite"></section>
+      <section class="screen" data-screen="share"></section>
+      <section class="screen" data-screen="store"></section>
+      <section class="screen" data-screen="claim"></section>
+      <section class="screen" data-screen="success"></section>
+    </div>
+  </div>
+</main>
+<script src="../../_kit/kit.js"></script>
+<script>
+  /* =================== DATA + STATE (Flutter-এর প্রিভিউ ডেটা) =================== */
+  const N = (v) => Kit.bn(v), I = Kit.icons;
+  const EARNED = 120, TARGET = 200, INVITED = 24, JOINED = 8;
+  const LINK = 'https://alhadith.app/invite/DEMO1234';
+  const IMG = (n) => `img/${n}.png`;
+  // RewardGift enum: ক্রম আর দাম হুবহু
+  const GIFTS = [
+    { id: 'attar', t: 'আতর', d: 'প্রতিদিন ব্যবহারের জন্য সুগন্ধি।', p: 50, img: 'reward_attar' },
+    { id: 'miswak', t: 'মেসওয়াক', d: 'প্রতিদিনের সুন্নাহর জন্য প্রাকৃতিক মেসওয়াক।', p: 50, img: 'reward_miswak' },
+    { id: 'islamicBook', t: 'ইসলামিক বই', d: 'অবসরে পড়ার জন্য ইসলামিক বই।', p: 100, img: 'reward_books' },
+    { id: 'premiumBooks', t: 'প্রিমিয়াম ইসলামিক বই', d: 'ইসলামিক বইয়ের একটি সংগ্রহ।', p: 200, img: 'reward_books' },
+    { id: 'quran', t: 'কোরআন', d: 'পবিত্র কোরআনের একটি কপি।', p: 250, img: 'reward_quran' },
+    { id: 'prayerMat', t: 'জায়নামাজ', d: 'প্রতিদিনের নামাজের জন্য নরম জায়নামাজ।', p: 300, img: 'reward_prayer_mat' },
+    { id: 'tasbih', t: 'তসবিহ', d: 'প্রতিদিনের জিকিরের জন্য তসবিহ।', p: 75, img: 'reward_tasbih' },
+    { id: 'counter', t: 'ডিজিটাল তসবিহ কাউন্টার', d: 'জিকিরের হিসাব রাখার ফিঙ্গার কাউন্টার।', p: 100, img: 'reward_counter' },
+  ];
+  const gift = (id) => GIFTS.find((g) => g.id === id);
+  let S;
+  function seed() { S = { claimed: [], tab: 'all', pick: null, form: { name: '', phone: '', addr: '' }, errs: {}, drawer: false, hint: true }; }
+  seed();
+  // RewardPreview: অর্জিত পয়েন্ট থেকে ক্লেইম করা গিফটের দাম বাদ
+  const remaining = () => EARNED - S.claimed.reduce((s, id) => s + gift(id).p, 0);
+  const isClaimed = (id) => S.claimed.includes(id);
+  const canClaim = (g) => !isClaimed(g.id) && remaining() >= g.p;
+
+  /* =================== ICONS =================== */
+  const sv = (p, s = 22) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {
+    bell: sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+    menu: sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    chevR: sv('<path d="M9 6l6 6-6 6"/>', 14),
+    share: sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
+    addUser: sv('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>'),
+    mail: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6M14 17l2 2 4-4"/>'),
+    star: sv('<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>'),
+    book: sv('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>'),
+    truck: sv('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'),
+    gift: sv('<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9C10 5 6 5 7 8s5 1 5 1 4 2 5-1-3-3-5 1"/>'),
+    cal: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+    gear: sv('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+    jump: sv('<path d="M3 11l18-8-8 18-2-8z"/>'),
+    waqt: sv('<path d="M12 3c3 3 6 4 6 9a6 6 0 0 1-12 0c0-5 3-6 6-9z"/>'),
+    sadaqa: sv('<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'),
+    feed: sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'),
+    quiz: sv('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.5 2c-.5.2-.5.6-.5 1"/>'),
+    flash: sv('<rect x="6" y="3" width="13" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/>'),
+    plan: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M7 14h6"/>'),
+  };
+
+  /* =================== APP SHELL: হোম, ড্রয়ার আর পেজের কাঠামো =================== */
+  const NAV = () => `<nav class="bottom-nav"><button class="on">${I.home}হোম</button><button aria-disabled="true">${I.book}বিষয়ভিত্তিক</button>
+    <button aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>কালেকশন</button><button aria-disabled="true">${I.user}প্রোফাইল</button></nav>`;
+  const QUICK = [['সর্বশেষ', I.clock], ['জাম্প', IC.jump], ['ওয়াক্ত', IC.waqt], ['সাদাকা', IC.sadaqa], ['ফিড', IC.feed], ['কুইজ', IC.quiz], ['ফ্ল্যাশকার্ড', IC.flash], ['পরিকল্পনা', IC.plan]];
+  const home = () => `<div class="home-wrap ${S.drawer ? 'dopen' : ''}" style="position:absolute;inset:0;display:flex;flex-direction:column">
+    <div class="scroll"><div class="hero"><div class="hero-bar"><button class="icon-btn ${S.hint ? 'tapme' : ''}" aria-label="মেইন মেনু" id="open-drawer">${IC.menu}</button><h1>আল হাদিস</h1><button class="icon-btn" aria-label="নোটিফিকেশন">${IC.bell}</button><button class="icon-btn" aria-label="সার্চ">${I.search}</button></div>
+      <p class="quote">"সকল কাজ নিয়তের ওপর নির্ভরশীল।"<small>[সহীহ বুখারী]</small></p></div>
+      <div class="dash"><div class="qgrid">${QUICK.map(([l, i]) => `<span class="qa"><i>${i}</i>${l}</span>`).join('')}</div></div>
+      <div class="seg"><span class="on">অনলাইন</span><span>ডাউনলোডকৃত</span></div>
+      <div class="brow"><span class="hex">B</span><span class="bm"><b>সহীহ বুখারী</b><small>ইমাম বুখারি</small></span></div>
+      <div class="brow"><span class="hex">M</span><span class="bm"><b>সহীহ মুসলিম</b><small>ইমাম মুসলিম</small></span></div></div>${NAV()}
+    <div class="drawer-scrim" id="close-drawer"></div>
+    <aside class="drawer" aria-label="মেইন মেনু"><div class="dhead">আল হাদিস</div>
+      <button class="ditem" aria-disabled="true">${IC.cal}মাসিক ক্যালেন্ডার</button>
+      <button class="ditem" id="to-invite">${IC.share}বন্ধুদের ইনভাইট করুন</button>
+      <button class="ditem" aria-disabled="true">${IC.gear}সেটিংস</button></aside></div>`;
+  // HadithFancyAppBar + RoundedScaffoldBody
+  const page = (title, back, inner, foot = '') => `<div class="pagebar"><header class="appbar c"><button class="icon-btn" aria-label="পেছনে" data-go="${back}">${I.back}</button><h1>${title}</h1></header></div>
+    <div class="body"><div class="scroll" style="padding-top:16px">${inner}</div>${foot}</div>`;
+  const coinPts = (n) => `<span class="coinpts"><img src="${IMG('invitation_coin')}" alt="">${N(n)} পয়েন্ট</span>`;
+
+  /* =================== FEATURE: InvitationPage =================== */
+  const RECENT = [
+    { n: 'অ্যানোনিমাস', d: 'লগইন ছাড়াই অ্যাপ ব্যবহার করছেন', at: '২০ সেপ্টেম্বর, ২০২৬', ic: I.user },
+    { n: 'Amina', d: 'amina@example.com', at: '১৮ সেপ্টেম্বর, ২০২৬', ic: IC.mail },
+  ];
+  const invitePage = () => page('বন্ধুদের ইনভাইট করুন', 'home', `
+    <div class="icard grad"><div class="pts"><div style="flex:1;padding-left:8px"><h3>আপনার পয়েন্ট</h3><b class="big">${N(EARNED)}</b><span>মোট অর্জিত পয়েন্ট</span></div><img src="${IMG('invitation_coin')}" alt=""></div></div>
+    <div class="icard"><div class="row"><h3>আপনার অগ্রগতি</h3><button class="tbtn" data-go="store">রিওয়ার্ড ক্লেইম${IC.chevR}</button></div>
+      <div class="count">${N(EARNED)} / ${N(TARGET)} পয়েন্ট</div>
+      <div class="bar"><div class="progress"><i style="width:${EARNED / TARGET * 100}%"></i></div><span>${N(Math.round(EARNED / TARGET * 100))}%</span></div>
+      <p style="margin-top:12px">পরবর্তী রিওয়ার্ড পেতে আরও ${N(TARGET - EARNED)} পয়েন্ট প্রয়োজন।</p></div>
+    <div class="icard"><h3>আপনার অবদান</h3><div class="impact"><div><b>${N(INVITED)}</b><span>আমন্ত্রিত ব্যক্তি</span></div><div><b>${N(JOINED)}</b><span>যুক্ত হয়েছেন</span></div></div>
+      <p style="margin-top:12px">জাযাকাল্লাহু খাইরান! আপনি অন্যদের রাসূলুল্লাহ ﷺ-এর শিক্ষা জানতে সাহায্য করছেন।</p></div>
+    <div class="icard"><h3>সাম্প্রতিক আমন্ত্রণ</h3><div class="recent">${RECENT.map((r) => `<div class="rrow"><span class="av">${r.ic}</span>
+      <span class="rinfo"><b>${r.n}</b><span>${r.d}</span><small>যুক্ত হয়েছেন ${r.at}</small></span></div>`).join('')}</div></div>`,
+    `<div class="foot"><button class="btn block" data-go="share">বন্ধুদের ইনভাইট করুন</button></div>`);
+
+  /* =================== FEATURE: InviteFriendsPage =================== */
+  const STEPS = ['বন্ধুদের সঙ্গে আপনার লিংক শেয়ার করুন।', 'তারা অ্যাপ ইনস্টল করে সাইন আপ করবেন।', 'আপনি পয়েন্ট অর্জন করবেন।', 'আকর্ষণীয় রিওয়ার্ড রিডিম করুন।'];
+  const sharePage = () => page('বন্ধুদের ইনভাইট করুন', 'invite', `
+    <div class="icard"><div class="mot"><div style="flex:1"><h3>বন্ধুদের ইনভাইট করুন, দুইভাবে পুরস্কৃত হন</h3>
+      <p>বন্ধুদের হাদিস পড়তে উৎসাহিত করে আল্লাহর কাছে সওয়াব অর্জন করুন, পাশাপাশি আমাদের কাছ থেকে এক্সট্রা রিওয়ার্ডও পান।</p></div><img src="${IMG('invitation_gift')}" alt=""></div></div>
+    <div class="icard"><h3>আপনার রেফারেল লিংক</h3><div class="link">${LINK}</div>
+      <div class="acts"><button class="btn outline" aria-disabled="true">লিংক কপি${I.copy}</button><button class="btn outline" aria-disabled="true">লিংক শেয়ার${IC.share}</button></div></div>
+    <div class="icard"><h3>যেভাবে কাজ করে</h3>${STEPS.map((s, i) => `<div class="step"><i>${N(i + 1)}</i><span>${s}</span></div>`).join('')}</div>`);
+
+  /* =================== FEATURE: GiftStorePage =================== */
+  function giftCard(g) {
+    const c = isClaimed(g.id), r = remaining();
+    return `<div class="gift"><img src="${IMG(g.img)}" alt=""><div class="gi"><h4>${g.t}</h4><p>${g.d}</p>
+      <div class="gact"><b>${N(g.p)} পয়েন্ট</b>${c ? '<span class="claimed">ক্লেইম করা হয়েছে</span>' : `<button class="btn" data-claim="${g.id}" ${canClaim(g) ? '' : 'disabled'}>ক্লেইম করুন</button>`}</div>
+      ${!c && r < g.p ? `<div class="need">আরও ${N(g.p - r)} পয়েন্ট প্রয়োজন</div>` : ''}</div></div>`;
+  }
+  const emptyState = (title) => `<div class="empty-s"><img src="${IMG('invitation_gift')}" alt=""><h3>${title}</h3><p>বন্ধুদের ইনভাইট করে পয়েন্ট জমান এবং রিওয়ার্ড ক্লেইম করুন।</p>
+    <div class="pt"><i>${IC.share}</i>বন্ধুদের সঙ্গে আপনার লিংক শেয়ার করুন।</div><div class="pt"><i>${IC.star}</i>আপনি পয়েন্ট অর্জন করবেন।</div><div class="pt"><i>${IC.book}</i>আকর্ষণীয় রিওয়ার্ড রিডিম করুন।</div>
+    <button class="btn block" style="margin-top:18px" data-go="share">${IC.share}বন্ধুদের ইনভাইট করুন</button></div>`;
+  function storePage() {
+    const gs = S.tab === 'all' ? [...GIFTS.filter((g) => !isClaimed(g.id)), ...GIFTS.filter((g) => isClaimed(g.id))]
+      : S.tab === 'avail' ? GIFTS.filter(canClaim) : [...S.claimed].reverse().map(gift);
+    const list = gs.length ? gs.map(giftCard).join('') : emptyState(S.tab === 'mine' ? 'আপনি এখনো কোনো রিওয়ার্ড ক্লেইম করেননি।' : 'সব গিফট ইতোমধ্যে ক্লেইম করেছেন।');
+    const tb = (id, l) => `<button class="${S.tab === id ? 'on' : ''}" data-tab="${id}">${l}</button>`;
+    return page('রিওয়ার্ড স্টোর', 'invite', `<div class="icard grad"><div class="balrow"><h3>অবশিষ্ট পয়েন্ট</h3><span class="pill"><img src="${IMG('invitation_coin')}" alt="">${N(remaining())} পয়েন্ট</span></div>
+      <p>আপনার পয়েন্ট দিয়ে পছন্দের ইসলামিক উপহার নিন।</p></div>
+      <div class="tabs">${tb('all', 'সব গিফট')}${tb('avail', 'অ্যাভেইলেবল')}${tb('mine', 'আমার রিওয়ার্ড')}</div>${list}`);
+  }
+
+  /* =================== FEATURE: ClaimRewardPage + RewardClaimSuccessPage =================== */
+  function claimPage() {
+    const g = gift(S.pick || 'attar'), f = S.form, e = S.errs;
+    const fld = (k, label, type) => `<div class="of ${e[k] ? 'err' : ''}"><label for="f-${k}">${label}</label>${k === 'addr' ? `<textarea id="f-${k}">${f[k]}</textarea>` : `<input id="f-${k}" type="${type}" value="${f[k]}">`}</div>${e[k] ? `<p class="errt">${e[k]}</p>` : ''}`;
+    return page('গিফট ক্লেইম করুন', 'store', `<div class="icard"><div class="gsum"><img src="${IMG(g.img)}" alt=""><div><h3>${g.t}</h3>${coinPts(g.p)}<p>আপনার পয়েন্ট: ${N(remaining())}</p></div></div></div>
+      <div class="icard"><h3>ডেলিভারির তথ্য</h3>${fld('name', 'পুরো নাম', 'text')}${fld('phone', 'ফোন নম্বর', 'tel')}${fld('addr', 'ডেলিভারির ঠিকানা')}</div>
+      <div class="icard"><p style="margin:0;color:var(--title)">কাটা হবে: ${N(g.p)} পয়েন্ট</p><button class="btn block" style="margin-top:16px" id="confirm-claim" ${remaining() >= g.p ? '' : 'disabled'}>নিশ্চিত করে ক্লেইম করুন</button></div>`);
+  }
+  function successPage() {
+    const g = gift(S.pick || 'attar');
+    return page('ক্লেইম সফল হয়েছে!', 'store', `<div class="icard done"><div class="tick">${I.check}</div>
+      <h3 style="color:var(--pd);font-size:22px">ক্লেইম সফল হয়েছে!</h3><p>আপনার গিফট ক্লেইম করা হয়েছে। ${N(g.p)} পয়েন্ট কেটে নেওয়া হয়েছে।</p>
+      <div class="msg">${IC.truck}<span>খুব শীঘ্রই আমাদের ডেলিভারি সেবার মাধ্যমে আপনার গিফটটি পেয়ে যাবেন।</span></div>
+      <div class="remain">অবশিষ্ট পয়েন্ট${coinPts(remaining())}</div>
+      <div class="msg">${IC.gift}<span>আরও বন্ধুদের ইনভাইট করুন, পয়েন্ট জমান এবং নতুন গিফট জিতে নিন।</span></div>
+      <button class="btn block" style="margin-top:20px" id="to-mine">আমার রিওয়ার্ড দেখুন</button>
+      <button class="btn outline block" style="margin-top:12px" data-go="share">${IC.addUser}বন্ধুদের ইনভাইট করুন</button></div>`);
+  }
+
+  /* =================== RENDER + WIRING =================== */
+  const $s = (id) => document.querySelector(`.screen[data-screen="${id}"]`);
+  const R = { home, invite: invitePage, share: sharePage, store: storePage, claim: claimPage, success: successPage };
+  const render = (id) => { $s(id).innerHTML = R[id](); };
+  Kit.onScreen((id) => { if (id !== 'home') S.drawer = false; if ((id === 'claim' || id === 'success') && !S.pick) S.pick = 'attar'; render(id); });
+
+  function validate() {
+    const f = S.form, e = {};
+    ['name', 'phone', 'addr'].forEach((k) => { if (!f[k].trim()) e[k] = 'এই ঘরটি পূরণ করুন।'; });
+    const num = f.phone.trim().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)), digits = num.replace(/\D/g, '');
+    if (!e.phone && (!/^\+?[0-9 ()-]+$/.test(num) || digits.length < 7 || digits.length > 15)) e.phone = 'সঠিক ফোন নম্বর লিখুন।';
+    S.errs = e; return !Object.keys(e).length;
+  }
+  document.addEventListener('input', (e) => { const t = e.target; if (t.id && t.id.startsWith('f-')) S.form[t.id.slice(2)] = t.value; });
+  document.addEventListener('click', (e) => {
+    const c = (sel) => e.target.closest(sel);
+    if (c('#open-drawer')) { S.drawer = true; S.hint = false; render('home'); }
+    else if (c('#close-drawer')) { S.drawer = false; render('home'); }
+    else if (c('#to-invite')) Kit.show('invite');
+    else if (c('[data-tab]')) { S.tab = c('[data-tab]').dataset.tab; render('store'); }
+    else if (c('[data-claim]')) { S.pick = c('[data-claim]').dataset.claim; S.errs = {}; Kit.show('claim'); }
+    else if (c('#confirm-claim')) {
+      if (!validate()) { render('claim'); return; }
+      S.claimed.push(S.pick); S.form = { name: '', phone: '', addr: '' }; Kit.show('success');
+    } else if (c('#to-mine')) { S.tab = 'mine'; Kit.show('store'); }
+    else if (c('#x-fill')) { S.form = { name: 'আবদুর রহমান', phone: '০১৭১২৩৪৫৬৭৮', addr: 'বাসা ১২, রোড ৪, মিরপুর ১০, ঢাকা' }; S.errs = {}; if (Kit.current === 'claim') render('claim'); else Kit.show('claim'); }
+    else if (c('#x-reset')) { seed(); Kit.show('home'); render('home'); }
+  });
+
+  Kit.init({ demo: 1, name: 'অ্যাপের ধাঁচে',
+    extra: '<button class="kit-chip" type="button" id="x-fill">ফর্ম পূরণ</button><button class="kit-chip" type="button" id="x-reset">শুরু থেকে</button>',
+    screens: [
+      { id: 'home', label: 'হোম ও মেনু' },
+      { id: 'invite', label: 'ইনভাইটের পেজ' },
+      { id: 'share', label: 'লিংক শেয়ার' },
+      { id: 'store', label: 'রিওয়ার্ড স্টোর' },
+      { id: 'claim', label: 'ক্লেইম' },
+      { id: 'success', label: 'ক্লেইম সফল' },
+    ] });
+</script>
+</body>
+</html>
