@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লিডারবোর্ড — ডেমো ১ · দেশ আর সারা বিশ্বের সাপ্তাহিক বোর্ড</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<style>
+  /* =================== APP SHELL (পরিকল্পনার পেজের এখনকার UI) =================== */
+  :root{--pd:var(--primary-dark);--gold:#F2B93B;--silver:#AEB6BF;--bronze:#C98A5A}
+  :root[data-theme="dark"]{--pd:var(--primary)}
+  .snack:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+  .sheet:not(.on){visibility:hidden;transition:transform .26s,visibility 0s .26s}
+  .screen{background:var(--appbar)}
+  .pagebar{background:var(--appbar)}
+  .body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--scaffold);border-radius:20px 20px 0 0;overflow:hidden}
+  .fl{display:block;flex:none}
+  .sum{display:flex;align-items:center;gap:12px;margin:14px 14px 0;padding:12px 14px;border-radius:16px;background:var(--card)}
+  .sum .n b{display:block;font-size:17px;color:var(--title);line-height:1.25} .sum .n small{font-size:13px;color:var(--hint)}
+  .week{flex:1;display:flex;justify-content:flex-end;gap:7px}
+  .week span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--hint)}
+  .week .w{height:22px;display:grid;place-items:center}
+  .week .t{color:var(--pd);font-weight:700}
+  .cc{display:block;width:calc(100% - 28px);margin:0 14px 10px;padding:11px 14px;border-radius:14px;background:var(--card);text-align:left}
+  .cc .r{display:flex;align-items:center;gap:11px} .cc .r+.r{margin-top:9px}
+  .cc .t{flex:1;min-width:0} .cc .t b{display:block;font-size:15.5px;color:var(--title);line-height:1.35} .cc .t small{font-size:13px;color:var(--hint)}
+  .bar{flex:1;height:6px;border-radius:8px;background:var(--tint);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:inherit;background:var(--primary)}
+  .pc{font-size:13px;font-weight:700;color:var(--primary)}
+  .now{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:var(--primary);color:var(--on-appbar);font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+  .lab{margin:16px 16px 8px;font-size:14px;font-weight:700;color:var(--title)}
+
+  /* =================== FEATURE: পয়েন্টের কার্ড (পরিকল্পনায়) =================== */
+  .pts{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:10px 14px 0;padding:12px 10px 12px 14px;border-radius:16px;background:var(--card);text-align:left}
+  .pts .t{flex:1;min-width:0}
+  .pts .t b{display:block;font-size:16px;color:var(--title);line-height:1.3}
+  .pts .t small{display:block;font-size:13.5px;color:var(--body)}
+  .pts>svg:last-child{color:var(--hint);flex:none}
+  .medal{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--pd)}
+
+  /* =================== FEATURE: লিডারবোর্ড =================== */
+  .seg{flex:none;display:flex;margin:14px 14px 0;padding:3px;border:1.5px solid var(--primary);border-radius:10px;background:var(--card)}
+  .seg button{flex:1;height:36px;border-radius:7px;font-size:14.5px;color:var(--body)}
+  .seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-appbar);font-weight:700}
+  .wk{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px 8px}
+  .wk .left{margin-left:auto;font-size:13px;color:var(--hint)}
+  .list{margin:0 14px;border-radius:16px;background:var(--card);overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--divider)}
+  .row:last-child{border-bottom:0}
+  .row.me{background:var(--tint)}
+  .rk{width:30px;flex:none;text-align:center;font-size:14px;font-weight:700;color:var(--body)}
+  .rk.top{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13.5px}
+  .rk.g{background:var(--gold)} .rk.s{background:var(--silver)} .rk.b{background:var(--bronze)}
+  .av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--pd);font-weight:700;font-size:15px;border:1px solid var(--divider)}
+  .who{flex:1;min-width:0}
+  .who b{display:block;font-size:15px;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+  .who small{display:block;font-size:12.5px;color:var(--hint)}
+  .pt{flex:none;font-size:15px;font-weight:700;color:var(--title)} .pt small{font-size:12.5px;font-weight:400;color:var(--hint)}
+  .foot-note{text-align:center;font-size:13.5px;color:var(--hint);margin:12px 24px 0}
+  /* নিজের সারি: সবসময় নিচে */
+  .mine{flex:none;background:var(--card);border-top:1px solid var(--divider);box-shadow:0 -4px 14px rgba(0,0,0,.06);padding:10px 14px 14px}
+  .mine .row{width:100%;padding:8px 10px 8px 12px;border:0;border-radius:14px;background:var(--tint);text-align:left}
+  .mine .band{flex:none;font-size:13px;font-weight:700;color:var(--pd);padding:3px 10px;border-radius:13px;background:var(--card);white-space:nowrap}
+  .mine p{margin:0 0 10px;font-size:14px;color:var(--body);text-align:center}
+  .mine .row>svg{color:var(--hint);flex:none}
+
+  /* =================== FEATURE: আমার পয়েন্ট =================== */
+  .big{margin:14px 14px 0;padding:16px;border-radius:16px;background:var(--card);display:flex;align-items:center;gap:14px}
+  .big .medal{width:48px;height:48px}
+  .big b{display:block;font-size:26px;line-height:1.2;color:var(--title)} .big small{font-size:13.5px;color:var(--hint)}
+  .big .side{margin-left:auto;text-align:right} .big .side b{font-size:17px}
+  .day{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--divider)}
+  .day:last-child{border-bottom:0}
+  .day .d{width:34px;flex:none;font-size:13.5px;font-weight:700;color:var(--body)}
+  .day .x{flex:1;min-width:0;font-size:14.5px;color:var(--title)} .day .x small{display:block;font-size:13px;color:var(--hint)}
+  .day .p{flex:none;font-weight:700;color:var(--pd);font-size:15px}
+  .day.no .x,.day.no .p{color:var(--hint);font-weight:400}
+  .set{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-bottom:1px solid var(--divider);text-align:left}
+  .set:last-child{border-bottom:0}
+  .set .x{flex:1;min-width:0;font-size:15px;color:var(--title)} .set .x small{display:block;font-size:13px;color:var(--hint)}
+  .set>svg{color:var(--hint);flex:none}
+
+  /* =================== FEATURE: শিট =================== */
+  .flab{display:block;font-size:14px;font-weight:700;color:var(--title);margin:14px 0 6px}
+  .flab:first-child{margin-top:4px}
+  .pick{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--divider);font-size:15px;color:var(--title);text-align:left}
+  .pick span{flex:1} .pick em{font-style:normal;color:var(--primary);font-size:14px;font-weight:700}
+  .note{font-size:13.5px;color:var(--body);margin:8px 0 0}
+  .safe{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--tint);font-size:14px;color:var(--title)}
+  .safe li{margin:0 0 4px 18px;padding:0} .safe ul{margin:0;padding:0} .safe li:last-child{margin-bottom:0}
+  .rule{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--divider)}
+  .rule:last-of-type{border-bottom:0}
+  .rule b{flex:none;min-width:58px;font-size:15px;color:var(--pd)}
+  .rule span{font-size:14.5px;color:var(--title)} .rule small{display:block;font-size:13px;color:var(--hint)}
+  .field.err{border-color:var(--error)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFCB3D"/><stop offset="1" stop-color="#F79A1E"/></linearGradient></defs></svg>
+<main class="kit-stage">
+  <div class="phone">
+    <div class="viewport">
+      <section class="screen" data-screen="planner"></section>
+      <section class="screen" data-screen="board"></section>
+      <section class="screen" data-screen="points"></section>
+
+      <!-- যোগ দেওয়া / ডাকনাম বদলানো -->
+      <div class="sheet" id="sheet-join" role="dialog" aria-label="লিডারবোর্ডে যোগ দিন">
+        <div class="sheet-head"><h2 id="join-title"></h2><button class="icon-btn" data-close aria-label="বন্ধ করুন" data-icon="close"></button></div>
+        <div class="sheet-body">
+          <label class="flab" for="nick">ডাকনাম</label>
+          <div class="field" id="nick-field"><input id="nick" maxlength="20" autocomplete="off" placeholder="যে নামে বোর্ডে দেখাবে"></div>
+          <p class="note" id="nick-note">বোর্ডে এই নামটাই দেখাবে। সর্বোচ্চ ২০ অক্ষর।</p>
+          <span class="flab">দেশ</span>
+          <button class="pick" id="pick-country"><span id="join-country"></span><em>বদলান</em></button>
+          <p class="note" id="country-note"></p>
+          <div class="safe"><ul>
+            <li>আসল নাম, ইমেইল বা ছবি কাউকে দেখানো হবে না।</li>
+            <li>অন্যরা দেখবে শুধু ডাকনাম, দেশ আর সপ্তাহের পয়েন্ট।</li>
+            <li>যেকোনো সময় নাম সরিয়ে নিতে পারবেন।</li>
+          </ul></div>
+        </div>
+        <div class="sheet-foot"><button class="btn text" data-close>বাতিল</button><button class="btn" id="join-save"></button></div>
+      </div>
+
+      <!-- দেশ বাছাই -->
+      <div class="sheet" id="sheet-country" role="dialog" aria-label="দেশ বেছে নিন">
+        <div class="sheet-head"><h2>দেশ বেছে নিন</h2><button class="icon-btn" data-open="sheet-join" aria-label="পেছনে" data-icon="close"></button></div>
+        <div class="sheet-body" id="country-list"></div>
+      </div>
+
+      <!-- যেভাবে পয়েন্ট আসে -->
+      <div class="sheet" id="sheet-how" role="dialog" aria-label="যেভাবে পয়েন্ট আসে">
+        <div class="sheet-head"><h2>যেভাবে পয়েন্ট আসে</h2><button class="icon-btn" data-close aria-label="বন্ধ করুন" data-icon="close"></button></div>
+        <div class="sheet-body">
+          <div class="rule"><b>১ থেকে ১০</b><span>দৈনিক লক্ষ্য পূরণ<small>লক্ষ্য যত হাদিসের, তত পয়েন্ট</small></span></div>
+          <div class="rule"><b>১ থেকে ১০</b><span>প্ল্যানের আজকের ভাগ পূরণ<small>আজ যত হাদিস পড়ার কথা, তত পয়েন্ট</small></span></div>
+          <div class="rule"><b>৩০ পর্যন্ত</b><span>পুরো প্ল্যান শেষ<small>প্ল্যান যত দিনের, তত পয়েন্ট</small></span></div>
+          <p class="note">এক দিনে লক্ষ্য আর প্ল্যান দুটোই পূরণ হলে বড়টা গোনা হয়। দিনে সর্বোচ্চ ১০ পয়েন্ট, বোনাস আলাদা।</p>
+          <p class="note">বোর্ড প্রতি শনিবার নতুন করে শুরু হয়। পয়েন্ট সমান হলে যিনি আগে পৌঁছেছেন, তিনি ওপরে থাকেন।</p>
+          <p class="note">এই পয়েন্ট ইনভাইটের পয়েন্ট থেকে আলাদা, এ দিয়ে গিফট নেওয়া যায় না।</p>
+        </div>
+        <div class="sheet-foot"><button class="btn" data-close>ঠিক আছে</button></div>
+      </div>
+
+      <!-- নাম সরানোর নিশ্চয়তা -->
+      <div class="dialog" id="dlg-leave" role="dialog" aria-label="নাম সরিয়ে নিন">
+        <h2>বোর্ড থেকে নাম সরাবেন?</h2><p>আপনার পয়েন্ট জমতে থাকবে, কিন্তু অন্যরা আর আপনার নাম দেখবে না। পরে আবার যোগ দিতে পারবেন।</p>
+        <div class="actions"><button class="btn text" data-close>বাতিল</button><button class="btn" id="leave-yes">সরিয়ে নিন</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../../_kit/kit.js"></script>
+<script>
+  const N = (v) => Kit.bn(v), I = Kit.icons;
+  const ic = (d, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const MEDAL = '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>';
+  const flame = (w) => `<svg class="fl" width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#fg)" d="M12.4 1.5C13 5.4 17.6 7.6 19 12.2 20.7 17.6 17 22.5 12 22.5 7 22.5 3.5 18.5 4.8 13.2 5.4 10.8 6.9 9.4 7.6 7.2 8.7 8 9.3 9 9.6 10.2 11.2 8 12.3 5 12.4 1.5Z"/><path fill="#FFF0B8" d="M12.1 11.8C12.6 14.2 15.5 15.2 15.5 18.1 15.5 20.5 14 21.7 12 21.7 10 21.7 8.5 20.4 8.6 18.2 8.7 15.7 11.5 14.4 12.1 11.8Z"/></svg>`;
+
+  /* =================== ডেমো ডেটা =================== */
+  const PRE = ['আবু', 'উম্মে', 'ইবনে', 'বিনতে'];
+  const NAMES = ['আব্দুল্লাহ', 'আয়ান', 'ইউসুফ', 'হামজা', 'সালেহ', 'করিম', 'ইব্রাহিম', 'উমর', 'যায়েদ', 'আনাস', 'মুয়াজ', 'তালহা', 'বিলাল', 'সাদ', 'হাসান', 'হুসাইন', 'ইয়াহইয়া', 'ইলিয়াস', 'রায়হান', 'তাহমিদ', 'নুহ', 'মুসা', 'হারুন', 'ঈসা', 'আম্মার'];
+  const COUNTRIES = ['বাংলাদেশ', 'ইন্দোনেশিয়া', 'পাকিস্তান', 'ভারত', 'তুরস্ক', 'মিশর', 'মালয়েশিয়া', 'সৌদি আরব', 'যুক্তরাজ্য', 'নাইজেরিয়া'];
+  const WEEK = { now: { pts: 62, rank: 47 }, last: { pts: 55, rank: 61 } };
+  // অবস্থা: in = যোগ দিয়েছেন, out = যোগ দেননি, guest = লগইন নেই
+  const S = { mode: 'in', tab: 'country', week: 'now', nick: 'তালিবুল ইলম', country: 'বাংলাদেশ', pick: 'বাংলাদেশ' };
+
+  const person = (i, shift) => `${PRE[(i + shift) % 4]} ${NAMES[((i + shift) * 7) % 25]}`;
+  // সেরা ১০০: দেশের বোর্ডে নিজের সারি তালিকার ভেতরেই পড়ে, সারা বিশ্বে পড়ে না।
+  function rows() {
+    const w = WEEK[S.week], shift = (S.week === 'last' ? 11 : 0) + COUNTRIES.indexOf(S.country) * 3, out = [];
+    for (let r = 1; r <= 100; r++) {
+      if (S.tab === 'country') {
+        const me = S.mode === 'in' && r === w.rank;
+        out.push({ r, me, name: me ? S.nick : person(r, shift), pts: me ? w.pts : (S.week === 'now' ? 96 : 101) - Math.floor((r - 1) * (S.week === 'now' ? 0.74 : 0.76)) });
+      } else {
+        out.push({ r, name: person(r, shift + 2), sub: COUNTRIES[(r * 3 + (S.week === 'last' ? 1 : 0)) % 10], pts: (S.week === 'now' ? 98 : 104) - Math.floor((r - 1) * 0.2) });
+      }
+    }
+    return out;
+  }
+  const place = () => (S.tab === 'country' ? `${N(WEEK[S.week].rank)}তম` : `সেরা ${N(S.week === 'now' ? 10 : 15)}%`);
+
+  /* =================== পরিকল্পনা (এখনকার পেজ + পয়েন্টের কার্ড) =================== */
+  const page = (title, back, inner, fixed = '', after = '', action = '') => `<div class="pagebar"><header class="appbar">${back ? `<button class="icon-btn" aria-label="পেছনে" data-go="${back}">${I.back}</button>` : '<span style="width:8px"></span>'}<h1>${title}</h1>${action}</header></div><div class="body">${fixed}<div class="scroll">${inner}</div>${after}</div>`;
+  function planner() {
+    const week = ['বৃহ', 'শুক্র', 'শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ'].map((d, i) => `<span class="${i === 6 ? 't' : ''}"><span class="w">${flame(20)}</span>${d}</span>`).join('');
+    const sub = S.mode === 'in' ? `${S.country}: ${N(WEEK.now.rank)}তম · সারা বিশ্ব: সেরা ১০%` : S.mode === 'out' ? 'লিডারবোর্ডে যোগ দিলে নিজের অবস্থান দেখবেন' : 'লিডারবোর্ডে যোগ দিতে লগইন করুন';
+    return page('হাদিস পড়ার প্ল্যান', '', `
+      <div class="sum">${flame(40)}<span class="n"><b>${N(12)} দিন</b><small>স্ট্রিক</small></span><span class="week">${week}</span></div>
+      <button class="pts" data-go="board" aria-label="পড়ার পয়েন্ট, লিডারবোর্ড খুলুন">
+        <span class="medal">${ic(MEDAL)}</span>
+        <span class="t"><b>এই সপ্তাহে ${N(WEEK.now.pts)} পয়েন্ট</b><small>${sub}</small></span>
+        ${I.chevron}
+      </button>
+      <div class="lab">আজকের লক্ষ্য</div>
+      <div class="cc"><div class="r"><span class="t"><b>দৈনিক লক্ষ্য</b><small>দিনে ${N(10)}টা হাদিস · রিমাইন্ডার রাত ${N(9)}টা</small></span><span class="now">আজ ${N(10)}/${N(10)}</span></div><div class="r"><span class="bar"><i style="width:100%"></i></span></div></div>
+      <div class="lab">আমার প্ল্যান</div>
+      <div class="cc"><div class="r"><span class="t"><b>রিয়াদুস সালেহীন</b><small>${N(214)}/${N(1896)} · ${N(168)} দিন বাকি</small></span></div><div class="r"><span class="bar"><i style="width:11%"></i></span><span class="pc">${N(11)}%</span><span class="now">আজ ${N(10)}/${N(10)}</span></div></div>
+      <div class="cc"><div class="r"><span class="t"><b>চল্লিশ হাদিস</b><small>${N(42)}/${N(42)} · আজ শেষ হয়েছে</small></span></div><div class="r"><span class="bar"><i style="width:100%"></i></span><span class="pc">${N(100)}%</span></div></div>`);
+  }
+
+  /* =================== লিডারবোর্ড =================== */
+  const rank = (r) => (r <= 3 ? `<span class="rk top ${'gsb'[r - 1]}">${N(r)}</span>` : `<span class="rk">${N(r)}</span>`);
+  const row = (p) => `<div class="row ${p.me ? 'me' : ''}">${rank(p.r)}<span class="av">${p.name.split(' ').pop()[0]}</span><span class="who"><b>${p.name}${p.me ? ' (আপনি)' : ''}</b>${p.sub ? `<small>${p.sub}</small>` : ''}</span><span class="pt">${N(p.pts)} <small>পয়েন্ট</small></span></div>`;
+  function mine() {
+    const w = WEEK[S.week];
+    if (S.mode === 'in') return `<div class="mine"><button class="row" data-go="points" aria-label="আমার পয়েন্ট খুলুন"><span class="av">${S.nick[0]}</span><span class="who"><b>${S.nick} (আপনি)</b><small>${N(w.pts)} পয়েন্ট</small></span><span class="band">${place()}</span>${I.chevron}</button></div>`;
+    if (S.mode === 'out') return `<div class="mine"><p>${S.week === 'now' ? 'এই সপ্তাহে' : 'গত সপ্তাহে'} আপনার ${N(w.pts)} পয়েন্ট। বোর্ডে এখনো আপনার নাম নেই।</p><button class="btn block" id="join-open">লিডারবোর্ডে যোগ দিন</button></div>`;
+    return `<div class="mine"><p>লিডারবোর্ডে যোগ দিতে লগইন লাগবে।</p><button class="btn block" id="login">লগইন করুন</button></div>`;
+  }
+  function board() {
+    const seg = `<div class="seg"><button aria-pressed="${S.tab === 'country'}" data-tab="country">${S.country}</button><button aria-pressed="${S.tab === 'world'}" data-tab="world">সারা বিশ্ব</button></div>
+      <div class="wk"><button class="chip ${S.week === 'now' ? 'on' : ''}" data-week="now">এই সপ্তাহ</button><button class="chip ${S.week === 'last' ? 'on' : ''}" data-week="last">গত সপ্তাহ</button><span class="left">${S.week === 'now' ? `আর ${N(2)} দিন বাকি` : `${N(5)} থেকে ${N(11)} ডিসেম্বর`}</span></div>`;
+    return page('লিডারবোর্ড', 'planner', `<div class="list">${rows().map(row).join('')}</div><p class="foot-note">সেরা ${N(100)} জন দেখানো হচ্ছে।</p>`, seg, mine(),
+      `<button class="icon-btn" aria-label="যেভাবে পয়েন্ট আসে" data-open="sheet-how">${I.info}</button>`);
+  }
+
+  /* =================== আমার পয়েন্ট =================== */
+  function points() {
+    const days = [
+      ['শনি', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['রবি', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['সোম', 'প্ল্যানের আজকের ভাগ পূরণ', 'চল্লিশ হাদিস, ৫টা', 5],
+      ['মঙ্গল', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['বুধ', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['বুধ', 'পুরো প্ল্যান শেষ', 'চল্লিশ হাদিস, ১৭ দিনের প্ল্যান', 17],
+    ];
+    const joined = S.mode === 'in';
+    return page('আমার পয়েন্ট', 'board', `
+      <div class="big"><span class="medal">${ic(MEDAL, 26)}</span><span><b>${N(WEEK.now.pts)}</b><small>এই সপ্তাহের পয়েন্ট</small></span><span class="side"><b>${N(1348)}</b><small>সব মিলিয়ে</small></span></div>
+      <div class="lab">এই সপ্তাহের হিসাব</div>
+      <div class="list">${days.map((d) => `<div class="day"><span class="d">${d[0]}</span><span class="x">${d[1]}<small>${d[2]}</small></span><span class="p">+${N(d[3])}</span></div>`).join('')}
+        <div class="day no"><span class="d">বৃহ</span><span class="x">এখনো আসেনি</span><span class="p">–</span></div></div>
+      <div class="lab">লিডারবোর্ডে আমি</div>
+      <div class="list">
+        <div class="set"><span class="x">বোর্ডে আমার নাম দেখাও<small>${joined ? 'অন্যরা আপনার ডাকনাম আর পয়েন্ট দেখছে' : 'বন্ধ থাকলেও পয়েন্ট জমবে'}</small></span><button class="switch" role="switch" id="show" aria-checked="${joined}" aria-label="বোর্ডে আমার নাম দেখাও"></button></div>
+        ${joined ? `<button class="set" id="edit"><span class="x">ডাকনাম আর দেশ<small>${S.nick} · ${S.country}</small></span>${I.chevron}</button>` : ''}
+        <button class="set" data-open="sheet-how"><span class="x">যেভাবে পয়েন্ট আসে</span>${I.chevron}</button>
+      </div>`);
+  }
+
+  /* =================== আঁকা আর ইভেন্ট =================== */
+  const R = { planner, board, points };
+  const paint = (id, keep) => { const el = document.querySelector(`.screen[data-screen="${id}"]`), y = keep ? el.querySelector('.scroll')?.scrollTop : 0; el.innerHTML = R[id](); if (y) el.querySelector('.scroll').scrollTop = y; };
+  const paintAll = () => Object.keys(R).forEach((id) => paint(id, id === Kit.current));
+  function modes() { ['in', 'out', 'guest'].forEach((m) => document.getElementById(`m-${m}`)?.setAttribute('aria-pressed', String(S.mode === m))); }
+  function setMode(m) { S.mode = m; modes(); paintAll(); }
+  function joinSheet(edit) {
+    S.edit = edit; S.pick = S.country;
+    document.getElementById('join-title').textContent = edit ? 'ডাকনাম আর দেশ' : 'লিডারবোর্ডে যোগ দিন';
+    document.getElementById('join-save').textContent = edit ? 'সেভ করুন' : 'যোগ দিন';
+    document.getElementById('nick').value = S.nick;
+    document.getElementById('join-country').textContent = S.pick;
+    countryNote(); nickError(false);
+    Kit.open('sheet-join');
+  }
+  // দেশ শুরুতে নামাজের সময়ের লোকেশন থেকে আসে; ইউজার বদলালে সেটাই থাকে।
+  function countryNote() { document.getElementById('country-note').textContent = S.pick === 'বাংলাদেশ' ? 'নামাজের সময়ের লোকেশন থেকে নেওয়া।' : 'আপনার বেছে নেওয়া দেশ।'; }
+  function nickError(on) {
+    document.getElementById('nick-field').classList.toggle('err', on);
+    const n = document.getElementById('nick-note');
+    n.textContent = on ? 'ডাকনাম অন্তত ৩ অক্ষরের হতে হবে।' : 'বোর্ডে এই নামটাই দেখাবে। সর্বোচ্চ ২০ অক্ষর।';
+    n.style.color = on ? 'var(--error)' : '';
+  }
+  document.getElementById('country-list').innerHTML = COUNTRIES.map((c) => `<button class="list-row" data-country="${c}">${c}</button>`).join('');
+
+  document.addEventListener('click', (e) => {
+    const q = (s) => e.target.closest(s); let t;
+    if ((t = q('[data-tab]'))) { S.tab = t.dataset.tab; paint('board'); }
+    if ((t = q('[data-week]'))) { S.week = t.dataset.week; paint('board'); }
+    if (q('#join-open')) joinSheet(false);
+    if (q('#edit')) joinSheet(true);
+    if (q('#login')) { setMode('out'); Kit.snack('লগইন হয়েছে'); }
+    if (q('#pick-country')) Kit.open('sheet-country');
+    if ((t = q('[data-country]'))) { S.pick = t.dataset.country; document.getElementById('join-country').textContent = S.pick; countryNote(); Kit.open('sheet-join'); }
+    if (q('#join-save')) {
+      const v = document.getElementById('nick').value.trim();
+      if (v.length < 3) return nickError(true);
+      S.nick = v; S.country = S.pick; Kit.closeAll(); setMode('in');
+      Kit.snack(S.edit ? 'সেভ হয়েছে' : 'লিডারবোর্ডে যোগ দিয়েছেন');
+    }
+    if (q('#show')) { if (S.mode === 'in') Kit.open('dlg-leave'); else if (S.mode === 'guest') Kit.snack('আগে লগইন করুন'); else joinSheet(false); }
+    if (q('#leave-yes')) { Kit.closeAll(); setMode('out'); Kit.snack('বোর্ড থেকে নাম সরানো হয়েছে'); }
+    if ((t = q('#m-in,#m-out,#m-guest'))) setMode(t.id.slice(2));
+  });
+  document.getElementById('nick').addEventListener('input', () => nickError(false));
+  Kit.$$('[data-icon]').forEach((b) => { b.innerHTML = I[b.dataset.icon]; });
+  Object.keys(R).forEach((id) => paint(id));
+
+  Kit.init({ demo: 1, name: 'দেশ আর সারা বিশ্বের সাপ্তাহিক বোর্ড',
+    extra: '<button class="kit-chip" type="button" id="m-in" aria-pressed="true">যোগ দিয়েছেন</button><button class="kit-chip" type="button" id="m-out" aria-pressed="false">যোগ দেননি</button><button class="kit-chip" type="button" id="m-guest" aria-pressed="false">লগইন নেই</button>',
+    screens: [{ id: 'planner', label: 'পরিকল্পনা' }, { id: 'board', label: 'লিডারবোর্ড' }, { id: 'points', label: 'আমার পয়েন্ট' }] });
+</script>
+</body>
+</html>
