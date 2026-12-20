@@ -71,7 +71,7 @@
   .big .side{margin-left:auto;text-align:right} .big .side b{font-size:17px}
   .day{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--divider)}
   .day:last-child{border-bottom:0}
-  .day .d{width:34px;flex:none;font-size:13.5px;font-weight:700;color:var(--body)}
+  .day .d{width:60px;flex:none;font-size:14px;color:var(--hint)}
   .day .x{flex:1;min-width:0;font-size:14.5px;color:var(--title)} .day .x small{display:block;font-size:13px;color:var(--hint)}
   .day .p{flex:none;font-weight:700;color:var(--pd);font-size:15px}
   .day.no .x,.day.no .p{color:var(--hint);font-weight:400}
@@ -87,12 +87,10 @@
   .pick span{flex:1} .pick em{font-style:normal;color:var(--primary);font-size:14px;font-weight:700}
   .note{font-size:13.5px;color:var(--body);margin:8px 0 0}
   .safe{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--tint);font-size:14px;color:var(--title)}
-  .safe li{margin:0 0 4px 18px;padding:0} .safe ul{margin:0;padding:0} .safe li:last-child{margin-bottom:0}
+  .safe li{margin:0 0 5px;padding:0 0 0 22px;list-style:none;position:relative} .safe li::before{content:"✓";position:absolute;left:0;color:var(--primary);font-weight:700} .safe ul{margin:0;padding:0} .safe li:last-child{margin-bottom:0}
   .rule{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--divider)}
   .rule:last-of-type{border-bottom:0}
-  .rule b{flex:none;min-width:58px;font-size:15px;color:var(--pd)}
-  .rule span{font-size:14.5px;color:var(--title)} .rule small{display:block;font-size:13px;color:var(--hint)}
-  .field.err{border-color:var(--error)}
+  .rule span{font-size:15px;font-weight:700;color:var(--title)} .rule small{display:block;font-size:14px;font-weight:400;color:var(--body)}
 </style>
 </head>
 <body>
@@ -108,9 +106,10 @@
       <div class="sheet" id="sheet-join" role="dialog" aria-label="লিডারবোর্ডে যোগ দিন">
         <div class="sheet-head"><h2 id="join-title"></h2><button class="icon-btn" data-close aria-label="বন্ধ করুন" data-icon="close"></button></div>
         <div class="sheet-body">
-          <label class="flab" for="nick">ডাকনাম</label>
-          <div class="field" id="nick-field"><input id="nick" maxlength="20" autocomplete="off" placeholder="যে নামে বোর্ডে দেখাবে"></div>
-          <p class="note" id="nick-note">বোর্ডে এই নামটাই দেখাবে। সর্বোচ্চ ২০ অক্ষর।</p>
+          <span class="flab">ডাকনাম</span>
+          <div class="pick"><span id="nick"></span><button id="nick-next"><em>অন্য নাম</em></button></div>
+          <div class="chip-row" id="nick-pre" style="padding:10px 0 0"></div>
+          <p class="note">বোর্ডে এই নামটাই দেখাবে।</p>
           <span class="flab">দেশ</span>
           <button class="pick" id="pick-country"><span id="join-country"></span><em>বদলান</em></button>
           <p class="note" id="country-note"></p>
@@ -120,7 +119,7 @@
             <li>যেকোনো সময় নাম সরিয়ে নিতে পারবেন।</li>
           </ul></div>
         </div>
-        <div class="sheet-foot"><button class="btn text" data-close>বাতিল</button><button class="btn" id="join-save"></button></div>
+        <div class="sheet-foot"><button class="btn block" id="join-save"></button></div>
       </div>
 
       <!-- দেশ বাছাই -->
@@ -133,14 +132,11 @@
       <div class="sheet" id="sheet-how" role="dialog" aria-label="যেভাবে পয়েন্ট আসে">
         <div class="sheet-head"><h2>যেভাবে পয়েন্ট আসে</h2><button class="icon-btn" data-close aria-label="বন্ধ করুন" data-icon="close"></button></div>
         <div class="sheet-body">
-          <div class="rule"><b>১ থেকে ১০</b><span>দৈনিক লক্ষ্য পূরণ<small>লক্ষ্য যত হাদিসের, তত পয়েন্ট</small></span></div>
-          <div class="rule"><b>১ থেকে ১০</b><span>প্ল্যানের আজকের ভাগ পূরণ<small>আজ যত হাদিস পড়ার কথা, তত পয়েন্ট</small></span></div>
-          <div class="rule"><b>৩০ পর্যন্ত</b><span>পুরো প্ল্যান শেষ<small>প্ল্যান যত দিনের, তত পয়েন্ট</small></span></div>
-          <p class="note">এক দিনে লক্ষ্য আর প্ল্যান দুটোই পূরণ হলে বড়টা গোনা হয়। দিনে সর্বোচ্চ ১০ পয়েন্ট, বোনাস আলাদা।</p>
-          <p class="note">বোর্ড প্রতি শনিবার নতুন করে শুরু হয়। পয়েন্ট সমান হলে যিনি আগে পৌঁছেছেন, তিনি ওপরে থাকেন।</p>
-          <p class="note">এই পয়েন্ট ইনভাইটের পয়েন্ট থেকে আলাদা, এ দিয়ে গিফট নেওয়া যায় না।</p>
+          <div class="rule"><span>দৈনিক লক্ষ্য: ১০ পর্যন্ত<small>লক্ষ্য পূরণ হলে যত হাদিসের লক্ষ্য, তত পয়েন্ট।</small></span></div>
+          <div class="rule"><span>প্ল্যানের আজকের ভাগ: ১০ পর্যন্ত<small>আজ যত হাদিস পড়ার কথা, তত পয়েন্ট। এক দিনে লক্ষ্য আর প্ল্যান দুটোই পূরণ হলে বড়টা গোনা হয়।</small></span></div>
+          <div class="rule"><span>পুরো প্ল্যান শেষ: ৩০ পর্যন্ত<small>যত দিন প্ল্যানের ভাগ পড়েছেন, তত পয়েন্ট। অন্তত ৩ দিন লাগবে, সপ্তাহে সর্বোচ্চ ৩০।</small></span></div>
+          <p class="note" style="margin-bottom:14px">প্রতি শনিবার নতুন বোর্ড শুরু হয়। পয়েন্ট সমান হলে যার স্ট্রিক বড়, তিনি ওপরে থাকেন।</p>
         </div>
-        <div class="sheet-foot"><button class="btn" data-close>ঠিক আছে</button></div>
       </div>
 
       <!-- নাম সরানোর নিশ্চয়তা -->
@@ -160,33 +156,34 @@
 
   /* =================== ডেমো ডেটা =================== */
   const PRE = ['আবু', 'উম্মে', 'ইবনে', 'বিনতে'];
-  const NAMES = ['আব্দুল্লাহ', 'আয়ান', 'ইউসুফ', 'হামজা', 'সালেহ', 'করিম', 'ইব্রাহিম', 'উমর', 'যায়েদ', 'আনাস', 'মুয়াজ', 'তালহা', 'বিলাল', 'সাদ', 'হাসান', 'হুসাইন', 'ইয়াহইয়া', 'ইলিয়াস', 'রায়হান', 'তাহমিদ', 'নুহ', 'মুসা', 'হারুন', 'ঈসা', 'আম্মার'];
+  const NAMES = ['হামজা', 'আয়ান', 'রায়হান', 'তাহমিদ', 'সাফওয়ান', 'মাহির', 'নাবিল', 'যায়ান', 'সামি', 'ফারহান', 'আদনান', 'ফাহিম', 'লাবিব', 'সাজিদ', 'মুনির', 'রাশেদ', 'ফারিস', 'সিরাজ', 'তাহসিন', 'ইয়াসিন', 'নাঈম', 'আরিব', 'তামিম', 'ওয়াসিম', 'রাইয়ান'];
   const COUNTRIES = ['বাংলাদেশ', 'ইন্দোনেশিয়া', 'পাকিস্তান', 'ভারত', 'তুরস্ক', 'মিশর', 'মালয়েশিয়া', 'সৌদি আরব', 'যুক্তরাজ্য', 'নাইজেরিয়া'];
   const WEEK = { now: { pts: 62, rank: 47 }, last: { pts: 55, rank: 61 } };
   // অবস্থা: in = যোগ দিয়েছেন, out = যোগ দেননি, guest = লগইন নেই
-  const S = { mode: 'in', tab: 'country', week: 'now', nick: 'তালিবুল ইলম', country: 'বাংলাদেশ', pick: 'বাংলাদেশ' };
+  const S = { mode: 'in', tab: 'country', week: 'now', nick: { p: 0, n: 0, d: 47 }, country: 'বাংলাদেশ', pick: 'বাংলাদেশ' };
 
-  const person = (i, shift) => `${PRE[(i + shift) % 4]} ${NAMES[((i + shift) * 7) % 25]}`;
+  const nick = (k) => `${PRE[k.p]} ${NAMES[k.n]} ${N(k.d)}`;
+  const person = (i, shift) => `${PRE[(i + shift) % 4]} ${NAMES[((i + shift) * 7) % 25]} ${N((i * 37 + shift * 11) % 190 + 1)}`;
   // সেরা ১০০: দেশের বোর্ডে নিজের সারি তালিকার ভেতরেই পড়ে, সারা বিশ্বে পড়ে না।
   function rows() {
     const w = WEEK[S.week], shift = (S.week === 'last' ? 11 : 0) + COUNTRIES.indexOf(S.country) * 3, out = [];
     for (let r = 1; r <= 100; r++) {
       if (S.tab === 'country') {
         const me = S.mode === 'in' && r === w.rank;
-        out.push({ r, me, name: me ? S.nick : person(r, shift), pts: me ? w.pts : (S.week === 'now' ? 96 : 101) - Math.floor((r - 1) * (S.week === 'now' ? 0.74 : 0.76)) });
+        out.push({ r, me, name: me ? nick(S.nick) : person(r, shift), pts: me ? w.pts : (S.week === 'now' ? 96 : 98) - Math.floor((r - 1) * (S.week === 'now' ? 0.74 : 0.71)) });
       } else {
-        out.push({ r, name: person(r, shift + 2), sub: COUNTRIES[(r * 3 + (S.week === 'last' ? 1 : 0)) % 10], pts: (S.week === 'now' ? 98 : 104) - Math.floor((r - 1) * 0.2) });
+        out.push({ r, name: person(r, shift + 2), sub: COUNTRIES[(r * 3 + (S.week === 'last' ? 1 : 0)) % 10], pts: (S.week === 'now' ? 98 : 100) - Math.floor((r - 1) * 0.2) });
       }
     }
     return out;
   }
-  const place = () => (S.tab === 'country' ? `${N(WEEK[S.week].rank)}তম` : `সেরা ${N(S.week === 'now' ? 10 : 15)}%`);
+  const place = () => (S.tab === 'country' ? `র‍্যাঙ্ক ${N(WEEK[S.week].rank)}` : `সেরা ${N(S.week === 'now' ? 10 : 15)}%`);
 
   /* =================== পরিকল্পনা (এখনকার পেজ + পয়েন্টের কার্ড) =================== */
   const page = (title, back, inner, fixed = '', after = '', action = '') => `<div class="pagebar"><header class="appbar">${back ? `<button class="icon-btn" aria-label="পেছনে" data-go="${back}">${I.back}</button>` : '<span style="width:8px"></span>'}<h1>${title}</h1>${action}</header></div><div class="body">${fixed}<div class="scroll">${inner}</div>${after}</div>`;
   function planner() {
     const week = ['বৃহ', 'শুক্র', 'শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ'].map((d, i) => `<span class="${i === 6 ? 't' : ''}"><span class="w">${flame(20)}</span>${d}</span>`).join('');
-    const sub = S.mode === 'in' ? `${S.country}: ${N(WEEK.now.rank)}তম · সারা বিশ্ব: সেরা ১০%` : S.mode === 'out' ? 'লিডারবোর্ডে যোগ দিলে নিজের অবস্থান দেখবেন' : 'লিডারবোর্ডে যোগ দিতে লগইন করুন';
+    const sub = S.mode === 'in' ? `${S.country}: র‍্যাঙ্ক ${N(WEEK.now.rank)} · সারা বিশ্ব: সেরা ১০%` : S.mode === 'out' ? 'লিডারবোর্ডে যোগ দিলে নিজের অবস্থান দেখবেন' : 'লিডারবোর্ডে যোগ দিলে নিজের অবস্থান দেখবেন';
     return page('হাদিস পড়ার প্ল্যান', '', `
       <div class="sum">${flame(40)}<span class="n"><b>${N(12)} দিন</b><small>স্ট্রিক</small></span><span class="week">${week}</span></div>
       <button class="pts" data-go="board" aria-label="পড়ার পয়েন্ট, লিডারবোর্ড খুলুন">
@@ -203,36 +200,35 @@
 
   /* =================== লিডারবোর্ড =================== */
   const rank = (r) => (r <= 3 ? `<span class="rk top ${'gsb'[r - 1]}">${N(r)}</span>` : `<span class="rk">${N(r)}</span>`);
-  const row = (p) => `<div class="row ${p.me ? 'me' : ''}">${rank(p.r)}<span class="av">${p.name.split(' ').pop()[0]}</span><span class="who"><b>${p.name}${p.me ? ' (আপনি)' : ''}</b>${p.sub ? `<small>${p.sub}</small>` : ''}</span><span class="pt">${N(p.pts)} <small>পয়েন্ট</small></span></div>`;
+  const row = (p) => `<div class="row ${p.me ? 'me' : ''}">${rank(p.r)}<span class="av">${p.name.split(' ')[1][0]}</span><span class="who"><b>${p.name}${p.me ? ' (আপনি)' : ''}</b>${p.sub ? `<small>${p.sub}</small>` : ''}</span><span class="pt">${N(p.pts)} <small>পয়েন্ট</small></span></div>`;
   function mine() {
     const w = WEEK[S.week];
-    if (S.mode === 'in') return `<div class="mine"><button class="row" data-go="points" aria-label="আমার পয়েন্ট খুলুন"><span class="av">${S.nick[0]}</span><span class="who"><b>${S.nick} (আপনি)</b><small>${N(w.pts)} পয়েন্ট</small></span><span class="band">${place()}</span>${I.chevron}</button></div>`;
-    if (S.mode === 'out') return `<div class="mine"><p>${S.week === 'now' ? 'এই সপ্তাহে' : 'গত সপ্তাহে'} আপনার ${N(w.pts)} পয়েন্ট। বোর্ডে এখনো আপনার নাম নেই।</p><button class="btn block" id="join-open">লিডারবোর্ডে যোগ দিন</button></div>`;
-    return `<div class="mine"><p>লিডারবোর্ডে যোগ দিতে লগইন লাগবে।</p><button class="btn block" id="login">লগইন করুন</button></div>`;
+    if (S.mode === 'in') return `<div class="mine"><button class="row" data-go="points" aria-label="আমার পয়েন্ট খুলুন"><span class="av">${NAMES[S.nick.n][0]}</span><span class="who"><b>${nick(S.nick)} (আপনি)</b><small>${N(w.pts)} পয়েন্ট</small></span><span class="band">${place()}</span>${I.chevron}</button></div>`;
+    if (S.mode === 'out') return `<div class="mine"><p>বোর্ডে এখনো আপনার নাম নেই।</p><button class="btn block" id="join-open">লিডারবোর্ডে যোগ দিন</button><button class="btn text block" data-go="points">আমার পয়েন্ট</button></div>`;
+    return `<div class="mine"><p>লিডারবোর্ডে যোগ দিতে লগইন লাগবে।</p><button class="btn block" id="login">Google দিয়ে সাইন ইন করুন</button><button class="btn text block" data-go="points">আমার পয়েন্ট</button></div>`;
   }
   function board() {
     const seg = `<div class="seg"><button aria-pressed="${S.tab === 'country'}" data-tab="country">${S.country}</button><button aria-pressed="${S.tab === 'world'}" data-tab="world">সারা বিশ্ব</button></div>
       <div class="wk"><button class="chip ${S.week === 'now' ? 'on' : ''}" data-week="now">এই সপ্তাহ</button><button class="chip ${S.week === 'last' ? 'on' : ''}" data-week="last">গত সপ্তাহ</button><span class="left">${S.week === 'now' ? `আর ${N(2)} দিন বাকি` : `${N(5)} থেকে ${N(11)} ডিসেম্বর`}</span></div>`;
-    return page('লিডারবোর্ড', 'planner', `<div class="list">${rows().map(row).join('')}</div><p class="foot-note">সেরা ${N(100)} জন দেখানো হচ্ছে।</p>`, seg, mine(),
+    return page('লিডারবোর্ড', 'planner', `<div class="list">${rows().map(row).join('')}</div><p class="foot-note">সেরা ${N(100)} জনকে দেখানো হচ্ছে। আধা ঘণ্টা পরপর আপডেট হয়।</p>`, seg, mine(),
       `<button class="icon-btn" aria-label="যেভাবে পয়েন্ট আসে" data-open="sheet-how">${I.info}</button>`);
   }
 
   /* =================== আমার পয়েন্ট =================== */
   function points() {
     const days = [
-      ['শনি', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['রবি', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['সোম', 'প্ল্যানের আজকের ভাগ পূরণ', 'চল্লিশ হাদিস, ৫টা', 5],
-      ['মঙ্গল', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['বুধ', 'দৈনিক লক্ষ্য পূরণ', '১০টার লক্ষ্য', 10], ['বুধ', 'পুরো প্ল্যান শেষ', 'চল্লিশ হাদিস, ১৭ দিনের প্ল্যান', 17],
+      ['১২ ডিসে', 'দিনের লক্ষ্য পূরণ', 10], ['১৩ ডিসে', 'দিনের লক্ষ্য পূরণ', 10], ['১৪ ডিসে', 'দিনের লক্ষ্য পূরণ', 5],
+      ['১৫ ডিসে', 'দিনের লক্ষ্য পূরণ', 10], ['১৬ ডিসে', 'দিনের লক্ষ্য পূরণ', 10], ['১৬ ডিসে', 'পুরো প্ল্যান শেষ: চল্লিশ হাদিস', 17],
     ];
     const joined = S.mode === 'in';
     return page('আমার পয়েন্ট', 'board', `
       <div class="big"><span class="medal">${ic(MEDAL, 26)}</span><span><b>${N(WEEK.now.pts)}</b><small>এই সপ্তাহের পয়েন্ট</small></span><span class="side"><b>${N(1348)}</b><small>সব মিলিয়ে</small></span></div>
       <div class="lab">এই সপ্তাহের হিসাব</div>
-      <div class="list">${days.map((d) => `<div class="day"><span class="d">${d[0]}</span><span class="x">${d[1]}<small>${d[2]}</small></span><span class="p">+${N(d[3])}</span></div>`).join('')}
-        <div class="day no"><span class="d">বৃহ</span><span class="x">এখনো আসেনি</span><span class="p">–</span></div></div>
+      <div class="list">${days.map((d) => `<div class="day"><span class="d">${d[0]}</span><span class="x">${d[1]}</span><span class="p">+${N(d[2])}</span></div>`).join('')}</div>
       <div class="lab">লিডারবোর্ডে আমি</div>
       <div class="list">
         <div class="set"><span class="x">বোর্ডে আমার নাম দেখাও<small>${joined ? 'অন্যরা আপনার ডাকনাম আর পয়েন্ট দেখছে' : 'বন্ধ থাকলেও পয়েন্ট জমবে'}</small></span><button class="switch" role="switch" id="show" aria-checked="${joined}" aria-label="বোর্ডে আমার নাম দেখাও"></button></div>
-        ${joined ? `<button class="set" id="edit"><span class="x">ডাকনাম আর দেশ<small>${S.nick} · ${S.country}</small></span>${I.chevron}</button>` : ''}
+        ${joined ? `<button class="set" id="edit"><span class="x">ডাকনাম আর দেশ<small>${nick(S.nick)} · ${S.country}</small></span>${I.chevron}</button>` : ''}
         <button class="set" data-open="sheet-how"><span class="x">যেভাবে পয়েন্ট আসে</span>${I.chevron}</button>
       </div>`);
   }
@@ -247,18 +243,16 @@
     S.edit = edit; S.pick = S.country;
     document.getElementById('join-title').textContent = edit ? 'ডাকনাম আর দেশ' : 'লিডারবোর্ডে যোগ দিন';
     document.getElementById('join-save').textContent = edit ? 'সেভ করুন' : 'যোগ দিন';
-    document.getElementById('nick').value = S.nick;
+    S.draft = { ...S.nick }; paintNick();
     document.getElementById('join-country').textContent = S.pick;
-    countryNote(); nickError(false);
+    countryNote();
     Kit.open('sheet-join');
   }
   // দেশ শুরুতে নামাজের সময়ের লোকেশন থেকে আসে; ইউজার বদলালে সেটাই থাকে।
-  function countryNote() { document.getElementById('country-note').textContent = S.pick === 'বাংলাদেশ' ? 'নামাজের সময়ের লোকেশন থেকে নেওয়া।' : 'আপনার বেছে নেওয়া দেশ।'; }
-  function nickError(on) {
-    document.getElementById('nick-field').classList.toggle('err', on);
-    const n = document.getElementById('nick-note');
-    n.textContent = on ? 'ডাকনাম অন্তত ৩ অক্ষরের হতে হবে।' : 'বোর্ডে এই নামটাই দেখাবে। সর্বোচ্চ ২০ অক্ষর।';
-    n.style.color = on ? 'var(--error)' : '';
+  function countryNote() { document.getElementById('country-note').textContent = S.edit ? 'নতুন দেশ পরের সপ্তাহ থেকে ধরা হবে।' : S.pick === 'বাংলাদেশ' ? 'নামাজের সময়ের লোকেশন থেকে নেওয়া।' : ''; }
+  function paintNick() {
+    document.getElementById('nick').textContent = nick(S.draft);
+    document.getElementById('nick-pre').innerHTML = PRE.map((p, i) => `<button class="chip ${i === S.draft.p ? 'on' : ''}" data-pre="${i}">${p}</button>`).join('');
   }
   document.getElementById('country-list').innerHTML = COUNTRIES.map((c) => `<button class="list-row" data-country="${c}">${c}</button>`).join('');
 
@@ -269,19 +263,18 @@
     if (q('#join-open')) joinSheet(false);
     if (q('#edit')) joinSheet(true);
     if (q('#login')) { setMode('out'); Kit.snack('লগইন হয়েছে'); }
+    if ((t = q('[data-pre]'))) { S.draft.p = +t.dataset.pre; paintNick(); }
+    if (q('#nick-next')) { S.draft.n = (S.draft.n + 7) % NAMES.length; S.draft.d = (S.draft.d * 31 + 17) % 999 + 1; paintNick(); }
     if (q('#pick-country')) Kit.open('sheet-country');
     if ((t = q('[data-country]'))) { S.pick = t.dataset.country; document.getElementById('join-country').textContent = S.pick; countryNote(); Kit.open('sheet-join'); }
     if (q('#join-save')) {
-      const v = document.getElementById('nick').value.trim();
-      if (v.length < 3) return nickError(true);
-      S.nick = v; S.country = S.pick; Kit.closeAll(); setMode('in');
-      Kit.snack(S.edit ? 'সেভ হয়েছে' : 'লিডারবোর্ডে যোগ দিয়েছেন');
+      S.nick = S.draft; if (!S.edit) S.country = S.pick; Kit.closeAll(); setMode('in');
+      Kit.snack(S.edit ? 'সেভ হয়েছে' : 'লিডারবোর্ডে যোগ দিয়েছেন। পয়েন্ট থাকলে আধা ঘণ্টার মধ্যে নাম দেখা যাবে।');
     }
     if (q('#show')) { if (S.mode === 'in') Kit.open('dlg-leave'); else if (S.mode === 'guest') Kit.snack('আগে লগইন করুন'); else joinSheet(false); }
     if (q('#leave-yes')) { Kit.closeAll(); setMode('out'); Kit.snack('বোর্ড থেকে নাম সরানো হয়েছে'); }
     if ((t = q('#m-in,#m-out,#m-guest'))) setMode(t.id.slice(2));
   });
-  document.getElementById('nick').addEventListener('input', () => nickError(false));
   Kit.$$('[data-icon]').forEach((b) => { b.innerHTML = I[b.dataset.icon]; });
   Object.keys(R).forEach((id) => paint(id));
 
