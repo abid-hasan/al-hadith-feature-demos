@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পয়েন্ট আর ব্যাজ — ডেমো ১ · রঙিন তারা, গ্রিডে</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="badges.css">
+<style>
+  /* গ্রিড: এক সারিতে ৪টা */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;margin:0 14px;padding:16px 8px;border-radius:16px;background:var(--card)}
+  .grid button{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="badges.js"></script>
+<script>
+  const B = Badges;
+  // পরিকল্পনার কার্ড: ব্যাজ, মোট পয়েন্ট, পরের ব্যাজ
+  const card = () => `<button class="pts" data-go="badges" aria-label="পয়েন্ট আর ব্যাজ খুলুন"><span class="r">${B.icon(Math.max(B.level(), 0), 58)}<span class="t"><b>${B.N(B.total())} পয়েন্ট</b><small>${B.nextText()}</small>${B.bar()}</span>${B.I.chevron}</span></button>`;
+  const list = () => `<div class="grid">${B.STEPS.map((p, i) => `<button data-b="${i}">${B.icon(i, 66)}<span class="nm">${B.name(i)}<span class="sm">${B.N(p)} পয়েন্ট</span></span></button>`).join("")}</div>`;
+  B.run({ demo: 1, name: "রঙিন তারা, গ্রিডে", style: "star", card, list });
+</script>
+</body>
+</html>

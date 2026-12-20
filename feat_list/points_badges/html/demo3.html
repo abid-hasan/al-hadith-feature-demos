@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পয়েন্ট আর ব্যাজ — ডেমো ৩ · মেডেল, তালিকায়</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="badges.css">
+<style>
+  /* টেবিলের মতো কার্ড আর তালিকা */
+  .tri{display:flex;margin-top:12px;border-top:1px solid var(--divider);padding-top:10px}
+  .tri span{flex:1;text-align:center;font-size:13px;color:var(--hint)} .tri span+span{border-left:1px solid var(--divider)}
+  .tri b{display:block;font-size:18px;line-height:1.3;color:var(--title)}
+  .ls{margin:0 14px;border-radius:16px;background:var(--card);overflow:hidden}
+  .ls .list-row{padding:9px 14px} .ls .t{flex:1;min-width:0} .ls .nm{font-size:15.5px} .ls .sm{font-size:13.5px}
+  .ls .st{flex:none;font-size:13.5px;color:var(--hint)} .ls .st.ok{color:var(--pd);display:flex;align-items:center;gap:3px;font-weight:700} .ls .st svg{width:17px;height:17px}
+  .ls .nxt{background:var(--tint)}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="badges.js"></script>
+<script>
+  const B = Badges;
+  // পরিকল্পনার কার্ড: ওপরে ব্যাজ, নিচে আজ / সপ্তাহ / মোট টেবিল
+  const card = () => `<button class="pts" data-go="badges" aria-label="পয়েন্ট আর ব্যাজ খুলুন"><span class="r">${B.icon(Math.max(B.level(), 0), 52)}<span class="t"><b>${B.level() >= 0 ? B.name(B.level()) : "এখনো ব্যাজ নেই"}</b><small>${B.nextText()}</small></span>${B.I.chevron}</span><span class="tri"><span><b>${B.N(B.S.done ? B.GOAL : 0)}</b>আজ</span><span><b>${B.N(B.weekSum())}</b>এই সপ্তাহ</span><span><b>${B.N(B.total())}</b>মোট পয়েন্ট</span></span></button>`;
+  const list = () => `<div class="ls">${B.STEPS.map((p, i) => `<button class="list-row ${i === B.next() ? "nxt" : ""}" data-b="${i}">${B.icon(i, 54)}<span class="t"><span class="nm">${B.name(i)}<span class="sm">${B.N(p)} পয়েন্ট</span></span></span>${B.got(i) ? `<span class="st ok">${B.I.check}পেয়েছেন</span>` : `<span class="st">আর ${B.N(B.left(i))}</span>`}</button>`).join("")}</div>`;
+  B.run({ demo: 3, name: "মেডেল, তালিকায়", style: "medal", card, list });
+</script>
+</body>
+</html>

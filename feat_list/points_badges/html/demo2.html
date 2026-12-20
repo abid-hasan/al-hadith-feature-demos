@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পয়েন্ট আর ব্যাজ — ডেমো ২ · গাছ বড় হয়, পথ ধরে</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="badges.css">
+<style>
+  /* পথ: বাঁয়ে-ডানে ঘুরে নিচে নামে */
+  .way{position:relative;margin:0 14px;padding:14px 0;border-radius:16px;background:var(--card)}
+  .way button{position:relative;display:flex;align-items:center;gap:13px;width:100%;height:98px;padding:0 20px;text-align:left}
+  .way button:nth-of-type(even){flex-direction:row-reverse;text-align:right}
+  .way button>span:last-child{position:relative}
+  .way svg.road{position:absolute;left:0;top:14px;width:100%;height:784px}
+  .way .nm{font-size:16px} .way .sm{font-size:13.5px}
+  .way .bg.lock{background:var(--card);border-radius:50%}
+  .pts .nx{margin-left:auto;text-align:center;font-size:12.5px;color:var(--hint);flex:none} .pts .nx .bg{margin:0 auto}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="badges.js"></script>
+<script>
+  const B = Badges;
+  // পরিকল্পনার কার্ড: এখনকার গাছ থেকে পরের গাছ
+  const card = () => { const n = B.next(), lv = B.level(); return `<button class="pts" data-go="badges" aria-label="পয়েন্ট আর ব্যাজ খুলুন"><span class="r">${lv >= 0 ? B.icon(lv, 62) : ""}<span class="t"><b>${lv >= 0 ? B.name(lv) : "প্রথম ব্যাজের অপেক্ষায়"}</b><small>মোট ${B.N(B.total())} পয়েন্ট</small>${B.bar()}</span>${n >= 0 ? `<span class="nx">${B.icon(n, 44)}${n ? `আর ${B.N(B.left(n))}` : "আজই"}</span>` : B.I.chevron}</span></button>`; };
+  // রাস্তা: প্রতিটা ব্যাজের মাঝখান দিয়ে যায়, পাওয়া অংশ সবুজ
+  const X = (i) => (i % 2 ? 303 : 59), Y = (i) => 49 + i * 98;
+  const road = (to) => { let d = `M${X(0)} ${Y(0)}`; for (let i = 1; i <= to; i++) d += `C${X(i - 1)} ${Y(i) - 34} ${X(i)} ${Y(i - 1) + 34} ${X(i)} ${Y(i)}`; return d; };
+  const list = () => `<div class="way"><svg class="road" viewBox="0 0 362 784" preserveAspectRatio="none" fill="none" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="${road(7)}" stroke="var(--divider)" stroke-dasharray="1 11"/>${B.level() > 0 ? `<path d="${road(B.level())}" stroke="var(--primary)" stroke-dasharray="1 11"/>` : ""}</svg>${B.STEPS.map((p, i) => `<button data-b="${i}">${B.icon(i, 78)}<span class="nm">${B.name(i)}<span class="sm">${B.N(p)} পয়েন্ট</span></span></button>`).join("")}</div>`;
+  B.run({ demo: 2, name: "গাছ বড় হয়, পথ ধরে", style: "tree", names: "tree", pickNames: true, card, list });
+</script>
+</body>
+</html>
