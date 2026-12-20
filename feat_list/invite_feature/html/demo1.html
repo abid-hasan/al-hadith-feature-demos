@@ -84,7 +84,42 @@
   .mot img{width:88px;height:96px;flex:none}
   .link{margin-top:16px;padding:12px;border-radius:8px;background:var(--scaffold);color:var(--pd);font-size:14px;direction:ltr;text-align:left;word-break:break-all}
   .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-  .acts .btn{height:44px;border-color:var(--primary);opacity:.6;cursor:default}
+  .acts .btn{height:44px}
+  .ilabel{margin:12px 0 4px;font-size:13px;color:var(--body)}
+  .codebox{padding:12px;border-radius:8px;background:var(--scaffold);color:var(--title);font-size:17px;font-weight:700;letter-spacing:3px;direction:ltr;text-align:left}
+  .sub{font-size:13px;opacity:.95;margin-top:8px;display:block}
+  .st{flex:none;align-self:center;padding:4px 8px;border-radius:8px;background:var(--tint);color:var(--pd);font-size:12.5px;white-space:nowrap}
+  .st.wait{background:rgba(176,122,20,.14);color:#8A5A00}
+  .st.off{background:var(--scaffold);color:var(--body)}
+  .st.bad{background:rgba(200,50,50,.1);color:var(--error)}
+  :root[data-theme="dark"] .st.wait{color:#F0B95A}
+  .signin{text-align:center}
+  .signin img{width:96px;height:104px}
+  .signin h3{margin-top:12px}
+  .codeform{display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+  .codeform input{flex:1;min-width:0;height:48px;padding:0 12px;border:1px solid var(--divider);border-radius:8px;background:var(--card);color:var(--title);font:inherit;font-size:15px;text-transform:uppercase;outline:none}
+  .codeform input::placeholder{text-transform:none}
+  .codeform input:focus{border-color:var(--primary)}
+  .codeform input.err{border-color:var(--error)}
+  .codeform .btn{height:48px;border-radius:8px}
+  .banner{display:flex;gap:12px;align-items:center;margin:0 14px 14px;padding:12px;border-radius:8px;background:rgba(176,122,20,.12);font-size:14.5px;color:var(--title);line-height:1.5}
+  .soon{text-align:center;padding:48px 28px}
+  .soon img{width:120px;height:130px}
+  .soon h3{margin:14px 0 6px;font-size:20px;color:var(--title)}
+  .soon p{margin:0;font-size:14.5px;color:var(--body);line-height:1.55}
+  .none{padding:28px;text-align:center;font-size:14.5px;color:var(--body)}
+  .tags{display:flex;gap:8px;margin-top:8px}
+  .ccard{margin:0 14px 12px;padding:16px;border-radius:8px;background:var(--card);border:1px solid var(--divider)}
+  .ccard .gift{margin:0;padding:0;border:0}
+  .ccard .gi small{display:block;margin:4px 0 8px;font-size:13px;color:var(--body)}
+  .ccard .gi b{display:block;margin-top:4px;color:var(--pd);font-size:14px}
+  .digi{margin-top:12px;padding:12px;border-radius:8px;background:var(--tint);text-align:left}
+  .digi small{font-size:13px;color:var(--body)}
+  .digi b{display:block;margin-top:4px;color:var(--pd);font-size:17px;direction:ltr;text-align:left}
+  .right{display:flex;justify-content:flex-end;margin-top:8px}
+  .linkbtn{display:inline-flex;align-items:center;gap:6px;padding:8px;font-size:14px;font-weight:700;color:var(--pd)}
+  .linkbtn.red{color:var(--error)}
+  .linkbtn svg{width:18px;height:18px}
   .step{display:flex;gap:12px;margin-top:20px;font-size:15px;color:var(--title);line-height:1.5}
   .step i{width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--on-appbar);display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
   /* রিওয়ার্ড স্টোর (GiftStorePage) */
@@ -146,39 +181,60 @@
       <section class="screen" data-screen="store"></section>
       <section class="screen" data-screen="claim"></section>
       <section class="screen" data-screen="success"></section>
+      <section class="screen" data-screen="friend"></section>
+      <div class="scrim" data-close></div>
+      <div class="dialog" id="cancel-dialog" role="dialog" aria-label="ক্লেইম বাতিল"><p style="margin:0;color:var(--title);font-size:15px;line-height:1.55">এই ক্লেইম বাতিল করবেন? আপনার পয়েন্ট ফেরত আসবে।</p>
+        <div class="actions"><button class="btn text" id="cancel-no">বাতিল</button><button class="linkbtn red" id="cancel-yes">ক্লেইম বাতিল</button></div></div>
     </div>
   </div>
 </main>
 <script src="../../_kit/kit.js"></script>
 <script>
-  /* =================== DATA + STATE (Flutter-এর প্রিভিউ ডেটা) =================== */
+  /* =================== DATA + STATE (নিয়মগুলো functions/src/invite/-এর মতো) =================== */
   const N = (v) => Kit.bn(v), I = Kit.icons;
-  const EARNED = 120, TARGET = 200, INVITED = 24, JOINED = 8;
-  const LINK = 'https://alhadith.app/invite/DEMO1234';
+  const PER_REFERRAL = 15, CODE = 'KBTNPY86';
+  const LINK = 'https://ihadis-project.web.app/invite/' + CODE;
   const IMG = (n) => `img/${n}.png`;
-  // RewardGift enum: ক্রম আর দাম হুবহু
+  // Firestore invite/store: ক্রম আর দাম হুবহু
   const GIFTS = [
     { id: 'attar', t: 'আতর', d: 'প্রতিদিন ব্যবহারের জন্য সুগন্ধি।', p: 50, img: 'reward_attar' },
     { id: 'miswak', t: 'মেসওয়াক', d: 'প্রতিদিনের সুন্নাহর জন্য প্রাকৃতিক মেসওয়াক।', p: 50, img: 'reward_miswak' },
-    { id: 'islamicBook', t: 'ইসলামিক বই', d: 'অবসরে পড়ার জন্য ইসলামিক বই।', p: 100, img: 'reward_books' },
-    { id: 'premiumBooks', t: 'প্রিমিয়াম ইসলামিক বই', d: 'ইসলামিক বইয়ের একটি সংগ্রহ।', p: 200, img: 'reward_books' },
-    { id: 'quran', t: 'কোরআন', d: 'পবিত্র কোরআনের একটি কপি।', p: 250, img: 'reward_quran' },
-    { id: 'prayerMat', t: 'জায়নামাজ', d: 'প্রতিদিনের নামাজের জন্য নরম জায়নামাজ।', p: 300, img: 'reward_prayer_mat' },
     { id: 'tasbih', t: 'তসবিহ', d: 'প্রতিদিনের জিকিরের জন্য তসবিহ।', p: 75, img: 'reward_tasbih' },
-    { id: 'counter', t: 'ডিজিটাল তসবিহ কাউন্টার', d: 'জিকিরের হিসাব রাখার ফিঙ্গার কাউন্টার।', p: 100, img: 'reward_counter' },
+    { id: 'islamic_book', t: 'ইসলামিক বই', d: 'অবসরে পড়ার জন্য ইসলামিক বই।', p: 100, img: 'reward_books' },
+    { id: 'counter', t: 'ডিজিটাল তসবিহ কাউন্টার', d: 'জিকিরের হিসাব রাখার ফিঙ্গার কাউন্টার।', p: 100, img: 'reward_counter', out: true },
+    { id: 'premium_books', t: 'প্রিমিয়াম ইসলামিক বই', d: 'ইসলামিক বইয়ের একটি সংগ্রহ।', p: 200, img: 'reward_books' },
+    { id: 'quran', t: 'কোরআন', d: 'পবিত্র কোরআনের একটি কপি।', p: 250, img: 'reward_quran' },
+    { id: 'prayer_mat', t: 'জায়নামাজ', d: 'প্রতিদিনের নামাজের জন্য নরম জায়নামাজ।', p: 300, img: 'reward_prayer_mat' },
+    { id: 'ebook', t: 'ইসলামি ই-বুক', d: 'ডাউনলোডের কোড আমার রিওয়ার্ডে পাবেন।', p: 30, img: 'invitation_gift', digital: true, code: 'EBOOK-7Q4M-K2XD' },
   ];
   const gift = (id) => GIFTS.find((g) => g.id === id);
+  const TODAY = '২০ ডিসেম্বর, ২০২৬';
   let S;
-  function seed() { S = { claimed: [], tab: 'all', pick: null, form: { name: '', phone: '', addr: '' }, errs: {}, drawer: false, hint: true }; }
+  function seed() {
+    S = { signedIn: true, confirmed: 8, claims: [], store: 'open', tab: 'all', pick: null, cancel: null,
+      form: { name: '', phone: '', addr: '' }, errs: {}, drawer: false, hint: true,
+      // বন্ধুর ফোন: none → pending → confirmed
+      friend: { status: 'none', code: '', err: '' },
+      recent: [
+        { n: 'আমিনা', st: 'pending', at: '১৯ ডিসেম্বর, ২০২৬' },
+        { n: 'রাফি', st: 'pending', at: '১৮ ডিসেম্বর, ২০২৬' },
+        { n: 'সুমাইয়া', st: 'confirmed', at: '১৫ ডিসেম্বর, ২০২৬' },
+        { n: 'একজন বন্ধু', st: 'expired', at: '২ ডিসেম্বর, ২০২৬' },
+      ] };
+  }
   seed();
-  // RewardPreview: অর্জিত পয়েন্ট থেকে ক্লেইম করা গিফটের দাম বাদ
-  const remaining = () => EARNED - S.claimed.reduce((s, id) => s + gift(id).p, 0);
-  const isClaimed = (id) => S.claimed.includes(id);
-  const canClaim = (g) => !isClaimed(g.id) && remaining() >= g.p;
+  const held = (c) => c.st !== 'cancelled';
+  const balance = () => S.confirmed * PER_REFERRAL - S.claims.filter(held).reduce((s, c) => s + gift(c.id).p, 0);
+  const pending = () => S.recent.filter((r) => r.st === 'pending').length;
+  const isClaimed = (id) => S.claims.some((c) => c.id === id && held(c));
+  const canClaim = (g) => !g.out && !isClaimed(g.id) && balance() >= g.p;
+  // পরের লক্ষ্য: যে গিফট এখনো নেওয়া যাচ্ছে না, তার মধ্যে সবচেয়ে কম দামেরটা
+  const nextTarget = (bal) => S.store === 'soon' ? null : GIFTS.filter((g) => !g.out && !isClaimed(g.id) && g.p > bal).sort((a, b) => a.p - b.p)[0];
 
   /* =================== ICONS =================== */
   const sv = (p, s = 22) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = {
+    pause: sv('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'),
     bell: sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
     menu: sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     chevR: sv('<path d="M9 6l6 6-6 6"/>', 14),
@@ -213,74 +269,104 @@
       <div class="brow"><span class="hex">M</span><span class="bm"><b>সহীহ মুসলিম</b><small>ইমাম মুসলিম</small></span></div></div>${NAV()}
     <div class="drawer-scrim" id="close-drawer"></div>
     <aside class="drawer" aria-label="মেইন মেনু"><div class="dhead">আল হাদিস</div>
-      <button class="ditem" aria-disabled="true">${IC.cal}মাসিক ক্যালেন্ডার</button>
       <button class="ditem" id="to-invite">${IC.share}বন্ধুদের ইনভাইট করুন</button>
-      <button class="ditem" aria-disabled="true">${IC.gear}সেটিংস</button></aside></div>`;
+      <button class="ditem" aria-disabled="true">${IC.gear}সেটিংস</button>
+      <button class="ditem" aria-disabled="true">${IC.mail}যোগাযোগ করুন</button>
+      <button class="ditem" aria-disabled="true">${IC.sadaqa}সাদাকা জারিয়ায় অংশ নিন</button></aside></div>`;
   // HadithFancyAppBar + RoundedScaffoldBody
   const page = (title, back, inner, foot = '') => `<div class="pagebar"><header class="appbar c"><button class="icon-btn" aria-label="পেছনে" data-go="${back}">${I.back}</button><h1>${title}</h1></header></div>
     <div class="body"><div class="scroll" style="padding-top:16px">${inner}</div>${foot}</div>`;
   const coinPts = (n) => `<span class="coinpts"><img src="${IMG('invitation_coin')}" alt="">${N(n)} পয়েন্ট</span>`;
 
   /* =================== FEATURE: InvitationPage =================== */
-  const RECENT = [
-    { n: 'অ্যানোনিমাস', d: 'লগইন ছাড়াই অ্যাপ ব্যবহার করছেন', at: '২০ সেপ্টেম্বর, ২০২৬', ic: I.user },
-    { n: 'Amina', d: 'amina@example.com', at: '১৮ সেপ্টেম্বর, ২০২৬', ic: IC.mail },
-  ];
-  const invitePage = () => page('বন্ধুদের ইনভাইট করুন', 'home', `
-    <div class="icard grad"><div class="pts"><div style="flex:1;padding-left:8px"><h3>আপনার পয়েন্ট</h3><b class="big">${N(EARNED)}</b><span>মোট অর্জিত পয়েন্ট</span></div><img src="${IMG('invitation_coin')}" alt=""></div></div>
-    <div class="icard"><div class="row"><h3>আপনার অগ্রগতি</h3><button class="tbtn" data-go="store">রিওয়ার্ড ক্লেইম${IC.chevR}</button></div>
-      <div class="count">${N(EARNED)} / ${N(TARGET)} পয়েন্ট</div>
-      <div class="bar"><div class="progress"><i style="width:${EARNED / TARGET * 100}%"></i></div><span>${N(Math.round(EARNED / TARGET * 100))}%</span></div>
-      <p style="margin-top:12px">পরবর্তী রিওয়ার্ড পেতে আরও ${N(TARGET - EARNED)} পয়েন্ট প্রয়োজন।</p></div>
-    <div class="icard"><h3>আপনার অবদান</h3><div class="impact"><div><b>${N(INVITED)}</b><span>আমন্ত্রিত ব্যক্তি</span></div><div><b>${N(JOINED)}</b><span>যুক্ত হয়েছেন</span></div></div>
-      <p style="margin-top:12px">জাযাকাল্লাহু খাইরান! আপনি অন্যদের রাসূলুল্লাহ ﷺ-এর শিক্ষা জানতে সাহায্য করছেন।</p></div>
-    <div class="icard"><h3>সাম্প্রতিক আমন্ত্রণ</h3><div class="recent">${RECENT.map((r) => `<div class="rrow"><span class="av">${r.ic}</span>
-      <span class="rinfo"><b>${r.n}</b><span>${r.d}</span><small>যুক্ত হয়েছেন ${r.at}</small></span></div>`).join('')}</div></div>`,
-    `<div class="foot"><button class="btn block" data-go="share">বন্ধুদের ইনভাইট করুন</button></div>`);
+  const STEPS = ['বন্ধুদের সঙ্গে আপনার লিংক শেয়ার করুন।', 'আপনার বন্ধু সাইন-ইন করে আপনার কোড দেন।', 'তিনি আরেক দিন অ্যাপ ব্যবহার করলে আপনি পয়েন্ট পান।', 'আকর্ষণীয় রিওয়ার্ড রিডিম করুন।'];
+  const HOW = 'বন্ধু নতুন অ্যাকাউন্টে সাইন-ইন করে আপনার কোড দিলে, আর আরেক দিন অ্যাপ ব্যবহার করলে তবেই গোনা হবে।';
+  const REF = { pending: ['যাচাই চলছে', 'wait'], confirmed: ['যুক্ত হয়েছেন', ''], expired: ['শর্ত পূরণ হয়নি', 'off'] };
+  const howCard = () => `<div class="icard"><h3>যেভাবে কাজ করে</h3>${STEPS.map((s, i) => `<div class="step"><i>${N(i + 1)}</i><span>${s}</span></div>`).join('')}</div>`;
+  const signedOut = () => page('বন্ধুদের ইনভাইট করুন', 'home', `
+    <div class="icard signin"><img src="${IMG('invitation_gift')}" alt=""><h3>বন্ধুদের আমন্ত্রণ জানাতে সাইন-ইন করুন</h3>
+      <p>আপনার লিংক, পয়েন্ট আর গিফট আপনার অ্যাকাউন্টে জমা থাকে।</p>
+      <button class="btn block" style="height:48px;margin-top:20px" id="sign-in">Google দিয়ে সাইন ইন করুন</button></div>${howCard()}`);
+  // মূল ইউজার আর বন্ধুর ফোন, দুটোতেই একই পেজ
+  function body(bal, wait, joined, recent, extra) {
+    const t = nextTarget(bal), pct = t ? Math.round(bal / t.p * 100) : 0;
+    return `<div class="icard grad"><div class="pts"><div style="flex:1;padding-left:8px"><h3>আপনার পয়েন্ট</h3><b class="big">${N(bal)}</b><span>খরচ করা যাবে এমন পয়েন্ট</span>
+        ${wait ? `<span class="sub">যাচাই চলছে: ${N(wait * PER_REFERRAL)} পয়েন্ট</span>` : ''}</div><img src="${IMG('invitation_coin')}" alt=""></div></div>
+    <div class="icard"><div class="row"><h3>আপনার অগ্রগতি</h3><button class="tbtn" data-go="store">গিফট স্টোর${IC.chevR}</button></div>
+      ${t ? `<div class="count">${N(bal)} / ${N(t.p)} পয়েন্ট</div>
+      <div class="bar"><div class="progress"><i style="width:${pct}%"></i></div><span>${N(pct)}%</span></div>
+      <p style="margin-top:12px">পরবর্তী রিওয়ার্ড পেতে আরও ${N(t.p - bal)} পয়েন্ট প্রয়োজন।</p>` : ''}</div>
+    <div class="icard"><h3>আপনার অবদান</h3><div class="impact"><div><b>${N(joined)}</b><span>যুক্ত হয়েছেন</span></div><div><b>${N(wait)}</b><span>যাচাই চলছে</span></div></div>
+      <p style="margin-top:12px">${joined ? 'জাযাকাল্লাহু খাইরান! আপনি অন্যদের রাসূলুল্লাহ ﷺ-এর শিক্ষা জানতে সাহায্য করছেন।' : HOW}</p></div>
+    <div class="icard"><h3>সাম্প্রতিক আমন্ত্রণ</h3>${recent.length ? `<div style="margin-top:14px">${recent.map((r) => `<div class="rrow"><span class="av">${I.user}</span>
+      <span class="rinfo"><b>${r.n}</b><small>${r.at}</small></span><span class="st ${REF[r.st][1]}">${REF[r.st][0]}</span></div>`).join('')}</div>` : '<p>এখনো কেউ যুক্ত হননি। লিংক শেয়ার করে শুরু করুন।</p>'}</div>${extra}`;
+  }
+  const FOOT = '<div class="foot"><button class="btn block" data-go="share">বন্ধুদের ইনভাইট করুন</button></div>';
+  const invitePage = () => S.signedIn ? page('বন্ধুদের ইনভাইট করুন', 'home', body(balance(), pending(), S.confirmed, S.recent, ''), FOOT) : signedOut();
+
+  /* =================== FEATURE: বন্ধুর ফোন (নতুন অ্যাকাউন্টে কোড বসানো) =================== */
+  function friendPage() {
+    const f = S.friend;
+    const card = f.status === 'none' ? `<div class="icard" id="code-card"><h3>আমন্ত্রণ কোড আছে?</h3>
+        <div class="codeform"><input id="code-in" class="${f.err ? 'err' : ''}" aria-label="৮ অক্ষরের কোড" placeholder="৮ অক্ষরের কোড" maxlength="12" autocomplete="off" value="${f.code.replace(/[^A-Za-z0-9]/g, '')}"><button class="btn" id="code-go">জমা দিন</button></div>${f.err ? `<p class="errt">${f.err}</p>` : ''}</div>`
+      : `<div class="icard" id="code-card"><h3>আপনার বন্ধুর আমন্ত্রণ</h3>${f.status === 'pending' ? `<p>২ দিনের মধ্যে ১ দিন হয়েছে</p><p style="margin-top:4px">২১ ডিসেম্বর, ৯:৩০ AM-এর পরে আবার অ্যাপ খুলুন।</p><p style="margin-top:4px;font-size:13px">২৭ ডিসেম্বর, ২০২৬-এর মধ্যে পূর্ণ করুন</p>` : '<p>হয়ে গেছে! আপনার বন্ধু পয়েন্ট পেয়েছেন।</p>'}</div>`;
+    return page('বন্ধুদের ইনভাইট করুন', 'home', body(0, 0, 0, [], card), FOOT);
+  }
 
   /* =================== FEATURE: InviteFriendsPage =================== */
-  const STEPS = ['বন্ধুদের সঙ্গে আপনার লিংক শেয়ার করুন।', 'তারা অ্যাপ ইনস্টল করে সাইন আপ করবেন।', 'আপনি পয়েন্ট অর্জন করবেন।', 'আকর্ষণীয় রিওয়ার্ড রিডিম করুন।'];
   const sharePage = () => page('বন্ধুদের ইনভাইট করুন', 'invite', `
     <div class="icard"><div class="mot"><div style="flex:1"><h3>বন্ধুদের ইনভাইট করুন, দুইভাবে পুরস্কৃত হন</h3>
       <p>বন্ধুদের হাদিস পড়তে উৎসাহিত করে আল্লাহর কাছে সওয়াব অর্জন করুন, পাশাপাশি আমাদের কাছ থেকে এক্সট্রা রিওয়ার্ডও পান।</p></div><img src="${IMG('invitation_gift')}" alt=""></div></div>
-    <div class="icard"><h3>আপনার রেফারেল লিংক</h3><div class="link">${LINK}</div>
-      <div class="acts"><button class="btn outline" aria-disabled="true">লিংক কপি${I.copy}</button><button class="btn outline" aria-disabled="true">লিংক শেয়ার${IC.share}</button></div></div>
-    <div class="icard"><h3>যেভাবে কাজ করে</h3>${STEPS.map((s, i) => `<div class="step"><i>${N(i + 1)}</i><span>${s}</span></div>`).join('')}</div>`);
+    <div class="icard"><h3>আপনার রেফারেল লিংক</h3><div class="link" style="margin-top:12px">${LINK}</div>
+      <div class="ilabel">আপনার কোড</div><div class="codebox">${CODE}</div>
+      <div class="acts" style="margin-top:16px"><button class="btn outline" id="copy-link">লিংক কপি${I.copy}</button><button class="btn outline" id="share-link">লিংক শেয়ার${IC.share}</button></div></div>
+    ${howCard()}<p style="margin:0 14px 16px;font-size:14.5px;line-height:1.55;color:var(--body)">${HOW}</p>`);
 
   /* =================== FEATURE: GiftStorePage =================== */
   function giftCard(g) {
-    const c = isClaimed(g.id), r = remaining();
+    const c = isClaimed(g.id), r = balance(), ok = S.store === 'open' && canClaim(g);
     return `<div class="gift"><img src="${IMG(g.img)}" alt=""><div class="gi"><h4>${g.t}</h4><p>${g.d}</p>
-      <div class="gact"><b>${N(g.p)} পয়েন্ট</b>${c ? '<span class="claimed">ক্লেইম করা হয়েছে</span>' : `<button class="btn" data-claim="${g.id}" ${canClaim(g) ? '' : 'disabled'}>ক্লেইম করুন</button>`}</div>
-      ${!c && r < g.p ? `<div class="need">আরও ${N(g.p - r)} পয়েন্ট প্রয়োজন</div>` : ''}</div></div>`;
+      ${g.digital || g.out ? `<div class="tags">${g.digital ? '<span class="st">ডিজিটাল গিফট</span>' : ''}${g.out ? '<span class="st bad">স্টক নেই</span>' : ''}</div>` : ''}
+      <div class="gact"><b>${N(g.p)} পয়েন্ট</b>${c ? '<span class="claimed">ক্লেইম করা হয়েছে</span>' : `<button class="btn" data-claim="${g.id}" ${ok ? '' : 'disabled'}>ক্লেইম করুন</button>`}</div>
+      ${!c && !g.out && r < g.p ? `<div class="need">আরও ${N(g.p - r)} পয়েন্ট প্রয়োজন</div>` : ''}</div></div>`;
   }
-  const emptyState = (title) => `<div class="empty-s"><img src="${IMG('invitation_gift')}" alt=""><h3>${title}</h3><p>বন্ধুদের ইনভাইট করে পয়েন্ট জমান এবং রিওয়ার্ড ক্লেইম করুন।</p>
-    <div class="pt"><i>${IC.share}</i>বন্ধুদের সঙ্গে আপনার লিংক শেয়ার করুন।</div><div class="pt"><i>${IC.star}</i>আপনি পয়েন্ট অর্জন করবেন।</div><div class="pt"><i>${IC.book}</i>আকর্ষণীয় রিওয়ার্ড রিডিম করুন।</div>
-    <button class="btn block" style="margin-top:18px" data-go="share">${IC.share}বন্ধুদের ইনভাইট করুন</button></div>`;
+  const CLAIM = { review: ['রিভিউ চলছে', 'wait'], shipped: ['পাঠানো হয়েছে', ''], delivered: ['পৌঁছে গেছে', ''], cancelled: ['বাতিল', 'off'] };
+  const codeBox = (g) => `<div class="digi"><small>আপনার গিফট কোড</small><b>${g.code}</b><div class="right"><button class="linkbtn" id="copy-code">${I.copy}কোড কপি করুন</button></div></div>`;
+  function claimCard(c, i) {
+    const g = gift(c.id);
+    return `<div class="ccard"><div class="gift"><img src="${IMG(g.img)}" alt=""><div class="gi"><h4>${g.t}</h4><b>${N(g.p)} পয়েন্ট</b><small>${TODAY}</small><span class="st ${CLAIM[c.st][1]}">${CLAIM[c.st][0]}</span></div></div>
+      ${g.digital && c.st === 'delivered' ? codeBox(g) : ''}${c.st === 'review' ? `<div class="right"><button class="linkbtn red" data-cancel="${i}">ক্লেইম বাতিল</button></div>` : ''}</div>`;
+  }
   function storePage() {
-    const gs = S.tab === 'all' ? [...GIFTS.filter((g) => !isClaimed(g.id)), ...GIFTS.filter((g) => isClaimed(g.id))]
-      : S.tab === 'avail' ? GIFTS.filter(canClaim) : [...S.claimed].reverse().map(gift);
-    const list = gs.length ? gs.map(giftCard).join('') : emptyState(S.tab === 'mine' ? 'আপনি এখনো কোনো রিওয়ার্ড ক্লেইম করেননি।' : 'সব গিফট ইতোমধ্যে ক্লেইম করেছেন।');
+    const head = `<div class="icard grad"><div class="balrow"><h3>অবশিষ্ট পয়েন্ট</h3><span class="pill"><img src="${IMG('invitation_coin')}" alt="">${N(balance())} পয়েন্ট</span></div>
+      <p>${pending() ? `যাচাই চলছে: ${N(pending() * PER_REFERRAL)} পয়েন্ট` : 'আপনার পয়েন্ট দিয়ে পছন্দের ইসলামিক উপহার নিন।'}</p></div>`;
+    if (S.store === 'soon') return page('রিওয়ার্ড স্টোর', 'invite', `${head}<div class="soon"><img src="${IMG('invitation_gift')}" alt=""><h3>শিগগিরই আসছে</h3><p>গিফট শিগগিরই আসছে। বন্ধুদের আমন্ত্রণ জানাতে থাকুন, আপনার পয়েন্ট জমা থাকবে।</p></div>`);
     const tb = (id, l) => `<button class="${S.tab === id ? 'on' : ''}" data-tab="${id}">${l}</button>`;
-    return page('রিওয়ার্ড স্টোর', 'invite', `<div class="icard grad"><div class="balrow"><h3>অবশিষ্ট পয়েন্ট</h3><span class="pill"><img src="${IMG('invitation_coin')}" alt="">${N(remaining())} পয়েন্ট</span></div>
-      <p>আপনার পয়েন্ট দিয়ে পছন্দের ইসলামিক উপহার নিন।</p></div>
+    const none = (t) => `<p class="none">${t}</p>`;
+    const list = S.tab === 'mine' ? (S.claims.map(claimCard).reverse().join('') || none('আপনি এখনো কোনো রিওয়ার্ড ক্লেইম করেননি।'))
+      : (S.tab === 'avail' ? GIFTS.filter(canClaim) : GIFTS).map(giftCard).join('') || none('আপনার পয়েন্টে এখনো কোনো গিফট নেওয়া যাচ্ছে না।');
+    return page('রিওয়ার্ড স্টোর', 'invite', `${head}${S.store === 'paused' ? `<div class="banner">${IC.pause}<span>ক্লেইম আপাতত বন্ধ। কিছুদিন পরে আবার দেখুন।</span></div>` : ''}
       <div class="tabs">${tb('all', 'সব গিফট')}${tb('avail', 'অ্যাভেইলেবল')}${tb('mine', 'আমার রিওয়ার্ড')}</div>${list}`);
   }
 
   /* =================== FEATURE: ClaimRewardPage + RewardClaimSuccessPage =================== */
+  const REVIEW = 'প্রতিটা গিফট ক্লেইম পাঠানোর আগে আমরা যাচাই করি, সাধারণত ৩ কর্মদিবসের মধ্যে।';
+  const esc = (v) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   function claimPage() {
     const g = gift(S.pick || 'attar'), f = S.form, e = S.errs;
-    const fld = (k, label, type) => `<div class="of ${e[k] ? 'err' : ''}"><label for="f-${k}">${label}</label>${k === 'addr' ? `<textarea id="f-${k}">${f[k]}</textarea>` : `<input id="f-${k}" type="${type}" value="${f[k]}">`}</div>${e[k] ? `<p class="errt">${e[k]}</p>` : ''}`;
-    return page('গিফট ক্লেইম করুন', 'store', `<div class="icard"><div class="gsum"><img src="${IMG(g.img)}" alt=""><div><h3>${g.t}</h3>${coinPts(g.p)}<p>আপনার পয়েন্ট: ${N(remaining())}</p></div></div></div>
-      <div class="icard"><h3>ডেলিভারির তথ্য</h3>${fld('name', 'পুরো নাম', 'text')}${fld('phone', 'ফোন নম্বর', 'tel')}${fld('addr', 'ডেলিভারির ঠিকানা')}</div>
-      <div class="icard"><p style="margin:0;color:var(--title)">কাটা হবে: ${N(g.p)} পয়েন্ট</p><button class="btn block" style="margin-top:16px" id="confirm-claim" ${remaining() >= g.p ? '' : 'disabled'}>নিশ্চিত করে ক্লেইম করুন</button></div>`);
+    const fld = (k, label, type) => `<div class="of ${e[k] ? 'err' : ''}"><label for="f-${k}">${label}</label>${k === 'addr' ? `<textarea id="f-${k}" maxlength="300">${esc(f[k])}</textarea>` : `<input id="f-${k}" type="${type}" value="${esc(f[k])}">`}</div>${e[k] ? `<p class="errt">${e[k]}</p>` : ''}`;
+    return page('গিফট ক্লেইম করুন', 'store', `<div class="icard"><div class="gsum"><img src="${IMG(g.img)}" alt=""><div><h3>${g.t}</h3>${coinPts(g.p)}<p>আপনার পয়েন্ট: ${N(balance())}</p></div></div></div>
+      ${g.digital ? '<div class="icard"><p style="margin:0">এটা একটা ডিজিটাল গিফট। আমার রিওয়ার্ডে পাবেন।</p></div>'
+        : `<div class="icard"><h3>ডেলিভারির তথ্য</h3><p style="margin:4px 0 20px">এখন শুধু বাংলাদেশের ভেতরে ডেলিভারি হয়।</p>${fld('name', 'পুরো নাম', 'text')}${fld('phone', 'ফোন নম্বর', 'tel')}${fld('addr', 'ডেলিভারির ঠিকানা')}</div>`}
+      <div class="icard"><p style="margin:0;color:var(--title)">কাটা হবে: ${N(g.p)} পয়েন্ট</p><button class="btn block" style="margin-top:16px" id="confirm-claim" ${S.store === 'open' && canClaim(g) ? '' : 'disabled'}>নিশ্চিত করে ক্লেইম করুন</button></div>
+      ${g.digital ? '' : `<p style="margin:0 14px 16px;font-size:14.5px;line-height:1.55;color:var(--body)">${REVIEW}</p>`}`);
   }
   function successPage() {
     const g = gift(S.pick || 'attar');
     return page('ক্লেইম সফল হয়েছে!', 'store', `<div class="icard done"><div class="tick">${I.check}</div>
       <h3 style="color:var(--pd);font-size:22px">ক্লেইম সফল হয়েছে!</h3><p>আপনার গিফট ক্লেইম করা হয়েছে। ${N(g.p)} পয়েন্ট কেটে নেওয়া হয়েছে।</p>
-      <div class="msg">${IC.truck}<span>খুব শীঘ্রই আমাদের ডেলিভারি সেবার মাধ্যমে আপনার গিফটটি পেয়ে যাবেন।</span></div>
-      <div class="remain">অবশিষ্ট পয়েন্ট${coinPts(remaining())}</div>
+      ${g.digital ? codeBox(g) : `<div class="msg">${IC.truck}<span>${REVIEW}</span></div>`}
+      <div class="remain">অবশিষ্ট পয়েন্ট${coinPts(balance())}</div>
       <div class="msg">${IC.gift}<span>আরও বন্ধুদের ইনভাইট করুন, পয়েন্ট জমান এবং নতুন গিফট জিতে নিন।</span></div>
       <button class="btn block" style="margin-top:20px" id="to-mine">আমার রিওয়ার্ড দেখুন</button>
       <button class="btn outline block" style="margin-top:12px" data-go="share">${IC.addUser}বন্ধুদের ইনভাইট করুন</button></div>`);
@@ -288,39 +374,84 @@
 
   /* =================== RENDER + WIRING =================== */
   const $s = (id) => document.querySelector(`.screen[data-screen="${id}"]`);
-  const R = { home, invite: invitePage, share: sharePage, store: storePage, claim: claimPage, success: successPage };
-  const render = (id) => { $s(id).innerHTML = R[id](); };
-  Kit.onScreen((id) => { if (id !== 'home') S.drawer = false; if ((id === 'claim' || id === 'success') && !S.pick) S.pick = 'attar'; render(id); });
+  const R = { home, invite: invitePage, share: sharePage, store: storePage, claim: claimPage, success: successPage, friend: friendPage };
+  const render = (id) => {
+    const el = $s(id), top = el.querySelector('.scroll')?.scrollTop;
+    el.innerHTML = R[id]();
+    if (top) el.querySelector('.scroll').scrollTop = top;
+  };
+  const claimGift = (id) => { const g = gift(id); S.claims.push({ id, st: g.digital ? 'delivered' : 'review' }); };
+  Kit.onScreen((id) => {
+    if (id !== 'home') S.drawer = false;
+    if (id === 'claim' && !S.pick) S.pick = 'attar';
+    // সাইডবার থেকে সরাসরি খুললেও পেজটা সত্যি অবস্থা দেখায়
+    if (id === 'success' && !isClaimed(S.pick)) { S.pick = 'attar'; if (!isClaimed('attar')) claimGift('attar'); }
+    if (['share', 'store', 'claim', 'success'].includes(id)) S.signedIn = true;
+    render(id);
+    $s(id).querySelector('.scroll').scrollTop = 0;
+    // কোডের ঘরটা পেজের নিচে, তাই সেখানেই নামে
+    if (id === 'friend') $s(id).querySelector('#code-card').scrollIntoView({ block: 'end' });
+  });
 
   function validate() {
     const f = S.form, e = {};
-    ['name', 'phone', 'addr'].forEach((k) => { if (!f[k].trim()) e[k] = 'এই ঘরটি পূরণ করুন।'; });
-    const num = f.phone.trim().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)), digits = num.replace(/\D/g, '');
-    if (!e.phone && (!/^\+?[0-9 ()-]+$/.test(num) || digits.length < 7 || digits.length > 15)) e.phone = 'সঠিক ফোন নম্বর লিখুন।';
+    Object.entries({ name: 2, phone: 1, addr: 10 }).forEach(([k, min]) => { if (f[k].trim().length < min) e[k] = 'এই ঘরটি পূরণ করুন।'; });
+    const num = f.phone.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s()-]/g, '');
+    if (!e.phone && !/^(?:\+?880|0)?1[3-9]\d{8}$/.test(num)) e.phone = 'সঠিক ফোন নম্বর লিখুন।';
     S.errs = e; return !Object.keys(e).length;
   }
-  document.addEventListener('input', (e) => { const t = e.target; if (t.id && t.id.startsWith('f-')) S.form[t.id.slice(2)] = t.value; });
+  function redeem() {
+    const f = S.friend;
+    if (f.code.toUpperCase().replace(/[^A-Z0-9]/g, '') !== CODE) { f.err = 'কোডটা সঠিক নয়।'; render('friend'); return; }
+    S.friend = { status: 'pending', code: '', err: '' };
+    S.recent = [{ n: 'তানভীর', st: 'pending', at: TODAY, friend: true }, ...S.recent];
+    render('friend'); Kit.snack('কোড গৃহীত হয়েছে! আরেক দিন অ্যাপ খুললে পূর্ণ হবে।');
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id === 'code-in') S.friend.code = t.value;
+    else if (t.id && t.id.startsWith('f-')) S.form[t.id.slice(2)] = t.value;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'code-in') redeem(); });
+  const STORE = { open: 'খোলা', paused: 'সাময়িক বন্ধ', soon: 'শিগগিরই আসছে' };
   document.addEventListener('click', (e) => {
     const c = (sel) => e.target.closest(sel);
     if (c('#open-drawer')) { S.drawer = true; S.hint = false; render('home'); }
     else if (c('#close-drawer')) { S.drawer = false; render('home'); }
     else if (c('#to-invite')) Kit.show('invite');
-    else if (c('[data-tab]')) { S.tab = c('[data-tab]').dataset.tab; render('store'); }
+    else if (c('#sign-in')) { S.signedIn = true; Kit.show('invite'); }
+    else if (c('#copy-link')) Kit.snack('লিংক কপি হয়েছে');
+    else if (c('#copy-code')) Kit.snack('কোড কপি হয়েছে');
+    else if (c('#share-link')) Kit.snack(`Al Hadith অ্যাপে সহিহ হাদিস পড়ুন। আমার লিংক দিয়ে ইন্সটল করুন: ${LINK}<br>আমন্ত্রণ কোড: ${CODE}`);
+    else if (c('[data-tab]')) { S.tab = c('[data-tab]').dataset.tab; render('store'); $s('store').querySelector('.scroll').scrollTop = 0; }
     else if (c('[data-claim]')) { S.pick = c('[data-claim]').dataset.claim; S.errs = {}; Kit.show('claim'); }
     else if (c('#confirm-claim')) {
-      if (!validate()) { render('claim'); return; }
-      S.claimed.push(S.pick); S.form = { name: '', phone: '', addr: '' }; Kit.show('success');
+      if (!gift(S.pick).digital && !validate()) { render('claim'); return; }
+      claimGift(S.pick); S.form = { name: '', phone: '', addr: '' }; Kit.show('success');
     } else if (c('#to-mine')) { S.tab = 'mine'; Kit.show('store'); }
-    else if (c('#x-fill')) { S.form = { name: 'আবদুর রহমান', phone: '০১৭১২৩৪৫৬৭৮', addr: 'বাসা ১২, রোড ৪, মিরপুর ১০, ঢাকা' }; S.errs = {}; if (Kit.current === 'claim') render('claim'); else Kit.show('claim'); }
-    else if (c('#x-reset')) { seed(); Kit.show('home'); render('home'); }
+    else if (c('[data-cancel]')) { S.cancel = +c('[data-cancel]').dataset.cancel; Kit.open('cancel-dialog'); }
+    else if (c('#cancel-no')) Kit.close('cancel-dialog');
+    else if (c('#cancel-yes')) { S.claims[S.cancel].st = 'cancelled'; Kit.close('cancel-dialog'); render('store'); }
+    else if (c('#code-go')) redeem();
+    else if (c('#x-signout')) { S.signedIn = false; Kit.show('invite'); }
+    else if (c('#x-store')) { const k = Object.keys(STORE); S.store = k[(k.indexOf(S.store) + 1) % 3]; S.tab = 'all'; Kit.show('store'); }
+    else if (c('#x-fill')) {
+      if (Kit.current === 'friend') { S.friend.code = CODE; S.friend.err = ''; render('friend'); }
+      else { S.form = { name: 'আবদুর রহমান', phone: '০১৭১২৩৪৫৬৭৮', addr: 'বাসা ১২, রোড ৪, মিরপুর ১০, ঢাকা' }; S.errs = {}; Kit.show('claim'); }
+    } else if (c('#x-nextday')) {
+      if (S.friend.status === 'none') { S.friend.code = CODE; Kit.show('friend'); Kit.snack('আগে বন্ধুর ফোনে কোড জমা দিন।'); return; }
+      if (S.friend.status === 'pending') { S.friend.status = 'confirmed'; S.recent.find((r) => r.friend).st = 'confirmed'; S.confirmed++; }
+      Kit.show('invite');
+    } else if (c('#x-reset')) { seed(); Kit.show('home'); }
   });
 
   Kit.init({ demo: 1, name: 'অ্যাপের ধাঁচে',
-    extra: '<button class="kit-chip" type="button" id="x-fill">ফর্ম পূরণ</button><button class="kit-chip" type="button" id="x-reset">শুরু থেকে</button>',
+    extra: '<button class="kit-chip" type="button" id="x-signout">সাইন-ইন ছাড়া</button><button class="kit-chip" type="button" id="x-store">স্টোরের অবস্থা বদলান</button><button class="kit-chip" type="button" id="x-fill">কোড বা ফর্ম পূরণ</button><button class="kit-chip" type="button" id="x-nextday">বন্ধু পরের দিন অ্যাপ খুললেন</button><button class="kit-chip" type="button" id="x-reset">শুরু থেকে</button>',
     screens: [
       { id: 'home', label: 'হোম ও মেনু' },
       { id: 'invite', label: 'ইনভাইটের পেজ' },
       { id: 'share', label: 'লিংক শেয়ার' },
+      { id: 'friend', label: 'বন্ধুর ফোনে কোড বসানো' },
       { id: 'store', label: 'রিওয়ার্ড স্টোর' },
       { id: 'claim', label: 'ক্লেইম' },
       { id: 'success', label: 'ক্লেইম সফল' },
