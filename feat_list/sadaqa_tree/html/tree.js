@@ -70,7 +70,7 @@ window.SadaqaTree = (() => {
   const loop = (now) => { frame(now); requestAnimationFrame(loop); };
 
   /* =================== ২) হিসাব =================== */
-  const NUMS = [10, 15, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  const NUMS = [10, 50, 100, 500, 1000, 5000, 10000];
   const S = { mode: 'once', n: 100, usd: false, pay: 'bd', custom: false, day: 1, time: 'সকাল ৯:০০', phone: '', tried: false, gridOpen: true };
   const taka = (n = S.n) => `৳${N(n * 10)}`;
   const dollar = (n = S.n) => `$${N(+(n * 0.2).toFixed(2))}`;
