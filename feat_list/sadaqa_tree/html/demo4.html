@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সাদাকা ট্রি — ডেমো ৪ · সবুজ হেডার, দামসহ ঘর</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="tree.css">
+<style>
+  /* সবুজ হেডারে গাছ, প্রতিটা ঘরে টাকা লেখা, পেমেন্ট দুইটা বড় কার্ডে */
+  .screen[data-screen="tree"] .body{background:var(--appbar);border-radius:0}
+  .screen[data-screen="tree"] .scroll{padding:0}
+  .top{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 24px 20px;color:var(--on-appbar)}
+  .top .disc{width:206px;height:206px;border-radius:50%;display:grid;place-items:center;background:var(--scaffold)}
+  .top p{margin:12px 0 0}
+  .panel{background:var(--scaffold);border-radius:24px 24px 0 0;padding:16px 12px 24px}
+  .panel .seg{background:var(--card);margin-bottom:12px}
+  .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .cells .cell{min-height:64px;background:var(--card)}
+  .cells .cell b{font-size:17px}
+  .cells .cell span{font-size:14px;color:var(--ink-green)}
+  .cells .cell[aria-pressed="true"]{background:var(--primary)}
+  .cells .cell[aria-pressed="true"] span{color:#fff}
+  .msg{margin:16px 6px}
+  .pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .pay button{display:flex;flex-direction:column;gap:2px;min-height:76px;justify-content:center;padding:10px 12px;border-radius:14px;border:1.5px solid transparent;background:var(--card);text-align:left}
+  .pay button b{font-size:16px;color:var(--title)}
+  .pay button small{font-size:14px}
+  .pay button[aria-pressed="true"]{border-color:var(--primary);background:var(--tint)}
+  .panel .wc{margin:0}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="tree.js"></script>
+<script>
+  const T = SadaqaTree, S = T.S;
+  const page = () => `
+    <div class="top"><span class="disc">${T.svg(168)}</span><p>${T.ABOUT}</p></div>
+    <div class="panel">${T.modes()}
+      <div class="cells">${T.cells((n) => `<b>${T.N(n)} জন</b><span>${T.money(n)}</span>`)}</div>
+      <p class="msg">${T.message()}</p>
+      ${S.mode === "once" ? `<div class="pay">${T.PAY.map(([k, t, s]) => `<button type="button" data-pay="${k}" aria-pressed="${S.pay === k}"><b>${t}</b><small>${s}</small></button>`).join("")}</div>${S.pay ? `<div class="wc">${T.panel(200)}</div>` : ""}` : T.join()}</div>`;
+  T.run({ demo: 4, name: "সবুজ হেডার, দামসহ ঘর", page, pay: null });
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সাদাকা ট্রি — ডেমো ১ · সাদাকা পেজের মতো</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="tree.css">
+<style>
+  /* সাদা কার্ড একটার নিচে একটা, সাদাকা পেজের ছাঁচে */
+  .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sum{background:var(--tint)}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="tree.js"></script>
+<script>
+  const T = SadaqaTree, S = T.S;
+  // ওপরে গাছ আর পরিচিতি, তারপর ধরন, সংখ্যা, হিসাব, পেমেন্ট
+  const page = () => `
+    <div class="wc poster">${T.svg(138)}<div><h2>সাদাকা ট্রি</h2><p>${T.ABOUT}</p></div></div>
+    <div class="wc">${T.modes()}</div>
+    <div class="wc"><h3>কতজনের কাছে পৌঁছাতে চান?</h3><div class="cells">${T.cells()}</div></div>
+    <div class="wc sum"><b class="amt">${T.money()}${S.mode === "monthly" ? " <small>/ মাস</small>" : ""}</b><p class="msg">${T.message()}</p></div>
+    ${S.mode === "once" ? `<div class="wc"><h3>কোথা থেকে দেবেন?</h3>${T.payFold()}</div>` : T.join()}`;
+  T.run({ demo: 1, name: "সাদাকা পেজের মতো", page, pay: null });
+</script>
+</body>
+</html>

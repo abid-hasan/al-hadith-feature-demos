@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সাদাকা ট্রি — ডেমো ৩ · গাছের পাশে সংখ্যা</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="tree.css">
+<style>
+  /* বাঁয়ে গাছ, ডানে সংখ্যা: চাপলেই পাশের গাছ বদলায়। QR সরাসরি খোলা থাকে */
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin-top:14px}
+  .side .l{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .side .l span{font-size:14px}
+  .cells{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .cells .cell{min-height:44px;flex-direction:row;gap:4px}
+  .cells .cell b{font-size:16px}
+  .about{margin:2px 4px 12px}
+  .side+.msg{margin-top:14px;padding-top:12px;border-top:1px solid var(--divider)}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="tree.js"></script>
+<script>
+  const T = SadaqaTree, S = T.S;
+  const page = () => `
+    <p class="about">${T.ABOUT}</p>
+    <div class="wc">${T.modes()}
+      <div class="side"><div class="l">${T.svg(164)}<b class="amt">${T.money()}</b><span>${S.mode === "monthly" ? "প্রতি মাসে" : "এককালীন"}</span></div><div class="cells">${T.cells()}</div></div>
+      <p class="msg">${T.message()}</p></div>
+    ${S.mode === "once" ? `<div class="wc"><h3>সাদাকা দিন</h3>${T.payTabs()}${T.panel(210)}</div>` : T.join()}`;
+  T.run({ demo: 3, name: "গাছের পাশে সংখ্যা", page });
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সাদাকা ট্রি — ডেমো ২ · বড় গাছ, নিচে বার</title>
+<link rel="stylesheet" href="../../_kit/kit.css">
+<link rel="stylesheet" href="tree.css">
+<style>
+  /* গাছ মাঝখানে, টাকা আর বাটন সবসময় নিচে, পেমেন্ট শিটে */
+  .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 8px 14px}
+  .stage p{margin:6px 0 0}
+  .cells{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .cells .cell{flex-direction:row;gap:4px;min-height:44px;padding:0 11px;border-radius:22px;background:var(--card);border-color:var(--divider)}
+  .cells .cell b{font-size:16px}
+  .cells .cell[aria-pressed="true"]{background:var(--primary);border-color:var(--primary)}
+  .seg{background:var(--card)}
+  .stage+.seg+.cells+.msg{margin:0 8px;text-align:center}
+  .bar2{display:flex;align-items:center;gap:12px}
+  .bar2 .amt{flex:1;font-size:28px}
+  .bar2 .btn{flex:none;min-width:168px}
+</style>
+</head>
+<body>
+<script src="../../_kit/kit.js"></script>
+<script src="tree.js"></script>
+<script>
+  const T = SadaqaTree, S = T.S;
+  const page = () => `
+    <div class="stage">${T.svg(216)}<p>${T.ABOUT}</p></div>
+    ${T.modes()}
+    <div class="cells">${T.cells()}</div>
+    <p class="msg">${T.message()}</p>`;
+  const monthly = () => S.mode === "monthly";
+  const foot = () => `<div class="bar2"><b class="amt">${T.money()}${monthly() ? " <small>/ মাস</small>" : ""}</b><button type="button" class="btn big" ${monthly() ? `data-go="form"` : `data-open="sheet-pay"`}>${monthly() ? "মাসিক সদস্য হোন" : "সাদাকা দিন"}</button></div>`;
+  const sheet = () => `<div class="sheet-head"><h2>${T.money()} সাদাকা দিন</h2><button class="icon-btn" data-close aria-label="বন্ধ করুন">${T.I.close}</button></div><div class="sheet-body" style="padding-bottom:20px">${T.payTabs()}${T.panel(200)}</div>`;
+  T.run({ demo: 2, name: "বড় গাছ, নিচে বার", page, foot, sheet });
+</script>
+</body>
+</html>
